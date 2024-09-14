@@ -5,7 +5,7 @@ import Options.Applicative
 import TRS
 import ARIParser
 import INF
-import EncodingPolynomial
+import qualified EncodingPolynomial as EP
 import Rule
 import Order
 
@@ -42,7 +42,7 @@ dispatch (Command o f c) =
   case o of
     "poly-nat" -> inf (Main.polyN tool) f c
     "poly-int" -> inf (Main.polyZ tool) f c
-    "poly-negint" -> undefined
+    "poly-negint" -> inf (Main.polyNegInt tool) f c
     "wpo-poly-nat" -> undefined
     _ -> error ("order " ++ o ++ " is not supported")
   where tool = "z3"
@@ -69,14 +69,21 @@ inf method filename _cert = do
 
 polyZ :: String -> TRS -> TRS -> IO (Maybe Order)
 polyZ tool st nst = do
-  m <- EncodingPolynomial.polyZ tool st nst
+  m <- EP.polyZ tool st nst
   case m of
     Just a -> return (Just (PolyInt a))
     Nothing -> return Nothing
 
+polyNegInt :: String -> TRS -> TRS -> IO (Maybe Order)
+polyNegInt tool st nst = do
+  m <- EP.polyNegInt tool st nst
+  case m of
+    Just a -> return (Just (PolyNegInt a))
+    Nothing -> return Nothing
+
 polyN :: String -> TRS -> TRS -> IO (Maybe Order)
 polyN tool st nst = do
-  m <- EncodingPolynomial.polyN tool st nst
+  m <- EP.polyN tool st nst
   case m of
     Just a -> return (Just (PolyNat a))
     Nothing -> return Nothing

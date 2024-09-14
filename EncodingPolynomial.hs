@@ -46,6 +46,11 @@ encodePolyZ st nst =
   conj ([ encodeGtA rule | rule <- st] ++  
         [ encodeGeqA rule | rule <- nst])
 
+encodePolyNegInt :: [(Term, Term)] -> [(Term, Term)] -> Formula
+encodePolyNegInt st nst = conj (encodePolyZ st nst : [ SMT.geq (Val 0) (varF0 f) | f <- fs])
+  where 
+    fs = TRS.functions (st ++ nst)
+
 encodePolyN :: [(Term, Term)] -> [(Term, Term)] -> Formula
 encodePolyN st nst = conj (encodePolyZ st nst : [ SMT.geq (varF0 f) (Val 0) | f <- fs])
   where 
@@ -95,3 +100,6 @@ polyZ tool st nst = solve encodePolyZ tool st nst
 
 polyN :: String -> [(Term, Term)] -> [(Term, Term)] -> IO (Maybe P.Algebra)
 polyN tool st nst = solve encodePolyN tool st nst
+
+polyNegInt :: String -> [(Term, Term)] -> [(Term, Term)] -> IO (Maybe P.Algebra)
+polyNegInt tool st nst = solve encodePolyNegInt tool st nst

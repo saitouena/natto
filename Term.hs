@@ -16,7 +16,7 @@ instance Show Term where
 
 isVariable :: Term -> Bool
 isVariable (V _) = True
-isVarialbe _ = False
+isVariable _ = False
 
 -- Var(t)
 
