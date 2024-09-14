@@ -15,7 +15,9 @@ executable inf-tool
     SMT
     TRS
     Term
-    EncodingPolynomial
+    EncodingPolyNat
     Order
+    CRule
+    CTRS
   default-language: GHC2021
   ghc-options:      -Wall

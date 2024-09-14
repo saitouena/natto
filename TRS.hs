@@ -55,10 +55,3 @@ substituteES = TRS.substitute
 
 non_duplicating :: TRS -> Bool
 non_duplicating trs = all Rule.non_duplicating trs
-
--- Conditional TRS
-type CRule = ([Rule], Rule)
-type CTRS = [CRule]
-
-ctrs2trs :: CTRS -> TRS
-ctrs2trs ctrs = map snd ctrs

@@ -1,7 +1,7 @@
 module INF where
 
 import Term
-import TRS
+import CTRS
 
 type Query = [(Term, Term)]
 

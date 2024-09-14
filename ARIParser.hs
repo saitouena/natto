@@ -5,7 +5,7 @@ module ARIParser (readARI) where
 import Text.ParserCombinators.Parsec
 
 import Term
-import TRS
+import CRule
 import INF
 
 -- intermediate data

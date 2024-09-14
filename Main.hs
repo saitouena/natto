@@ -2,11 +2,11 @@ module Main where
 
 import Options.Applicative
 
-import TRS
+import Term
+import CTRS
 import ARIParser
 import INF
-import qualified EncodingPolynomial as EP
-import Rule
+import qualified EncodingPolyNat as EPN
 import Order
 
 data Command = Command
@@ -41,14 +41,14 @@ dispatch :: Command -> IO ()
 dispatch (Command o f c) =
   case o of
     "poly-nat" -> inf (Main.polyN tool) f c
-    "poly-int" -> inf (Main.polyZ tool) f c
-    "poly-negint" -> inf (Main.polyNegInt tool) f c
+    "poly-int" -> error "FIXME"
+    "poly-negint" -> error "FIXME"
     "wpo-poly-nat" -> undefined
     _ -> error ("order " ++ o ++ " is not supported")
   where tool = "z3"
 
 -- TODO: sophisticate
-inf :: (TRS -> TRS -> IO (Maybe Order)) -> String -> Bool -> IO ()
+inf :: (CTRS -> (Term, Term) -> IO (Maybe Order)) -> String -> Bool -> IO ()
 inf method filename _cert = do
   errorOrTRS <- readARI filename
   case errorOrTRS of
@@ -56,7 +56,7 @@ inf method filename _cert = do
     Right i -> do
       case i of
         Oriented (ctrs, qs) -> do
-          result <- method [(Rule.flip (tupling qs))] (ctrs2trs ctrs) 
+          result <- method ctrs (tupling qs)
           case result of
             Nothing -> putStrLn "MAYBE"
             Just o -> report o
@@ -67,23 +67,23 @@ inf method filename _cert = do
       putStrLn ""
       putStr   (show o)
 
-polyZ :: String -> TRS -> TRS -> IO (Maybe Order)
-polyZ tool st nst = do
-  m <- EP.polyZ tool st nst
-  case m of
-    Just a -> return (Just (PolyInt a))
-    Nothing -> return Nothing
+-- polyZ :: String -> TRS -> TRS -> IO (Maybe Order)
+-- polyZ tool st nst = do
+--   m <- EP.polyZ tool st nst
+--   case m of
+--     Just a -> return (Just (PolyInt a))
+--     Nothing -> return Nothing
 
-polyNegInt :: String -> TRS -> TRS -> IO (Maybe Order)
-polyNegInt tool st nst = do
-  m <- EP.polyNegInt tool st nst
-  case m of
-    Just a -> return (Just (PolyNegInt a))
-    Nothing -> return Nothing
+-- polyNegInt :: String -> TRS -> TRS -> IO (Maybe Order)
+-- polyNegInt tool st nst = do
+--   m <- EP.polyNegInt tool st nst
+--   case m of
+--     Just a -> return (Just (PolyNegInt a))
+--     Nothing -> return Nothing
 
-polyN :: String -> TRS -> TRS -> IO (Maybe Order)
-polyN tool st nst = do
-  m <- EP.polyN tool st nst
+polyN :: String -> CTRS -> (Term, Term) -> IO (Maybe Order)
+polyN tool ctrs q = do
+  m <- EPN.solve tool ctrs q
   case m of
     Just a -> return (Just (PolyNat a))
     Nothing -> return Nothing
