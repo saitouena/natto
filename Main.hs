@@ -68,7 +68,9 @@ inf method filename c = do
   where
     report infp pr =
       if c
-        then putStrLn (certificate infp pr)
+        then do
+          putStrLn "YES" 
+          putStrLn (certificate infp pr)
         else do 
           putStrLn "YES"
           putStrLn ""
