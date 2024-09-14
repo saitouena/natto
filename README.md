@@ -1,7 +1,5 @@
 # inf-tool
 
-## How to build
-
 1. Prerequisites:
 
 - GNU/Make
@@ -10,4 +8,4 @@
 
 2. Compilation: `make` produces the executable `inf-tool`.
 
-3. Run: `./inf-tool`
+3. For testing, run `./inf-tool -o poly-negint -f example/ack.ari`
