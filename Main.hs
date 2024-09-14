@@ -5,9 +5,9 @@ import Options.Applicative
 import TRS
 import ARIParser
 import INF
-import PolynomialAlgebra as P
 import EncodingPolynomial
 import Rule
+import Order
 
 data Command = Command
   { order :: String,
@@ -48,7 +48,7 @@ dispatch (Command o f c) =
   where tool = "z3"
 
 -- TODO: sophisticate
-inf :: (TRS -> TRS -> IO (Maybe P.Algebra)) -> String -> Bool -> IO ()
+inf :: (TRS -> TRS -> IO (Maybe Order)) -> String -> Bool -> IO ()
 inf method filename _cert = do
   errorOrTRS <- readARI filename
   case errorOrTRS of
@@ -58,26 +58,25 @@ inf method filename _cert = do
         Oriented (ctrs, qs) -> do
           result <- method [(Rule.flip (tupling qs))] (ctrs2trs ctrs) 
           case result of
-            Nothing    -> putStrLn "MAYBE"
-            Just a ->
-               report a
+            Nothing -> putStrLn "MAYBE"
+            Just o -> report o
         _ -> error ("only oriented (C)TRSs are supported.")
   where
-    report a = do
+    report o = do
       putStrLn "YES"
       putStrLn ""
-      putStr   (P.showAlgebra a)
+      putStr   (show o)
 
-polyZ :: String -> TRS -> TRS -> IO (Maybe P.Algebra)
+polyZ :: String -> TRS -> TRS -> IO (Maybe Order)
 polyZ tool st nst = do
   m <- EncodingPolynomial.polyZ tool st nst
   case m of
-    Just a -> return (Just a)
+    Just a -> return (Just (PolyInt a))
     Nothing -> return Nothing
 
-polyN :: String -> TRS -> TRS -> IO (Maybe P.Algebra)
+polyN :: String -> TRS -> TRS -> IO (Maybe Order)
 polyN tool st nst = do
   m <- EncodingPolynomial.polyN tool st nst
   case m of
-    Just a -> return (Just a)
+    Just a -> return (Just (PolyNat a))
     Nothing -> return Nothing

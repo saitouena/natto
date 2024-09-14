@@ -41,8 +41,6 @@ showInterpretation (f, p@(_,as)) =
 
 showAlgebra :: Algebra -> String
 showAlgebra interpretations =
-  "linear polynomial interpretations on N:\n" ++
-  "\n" ++
   unlines 
     [ "  " ++ showInterpretation interpretation 
     | interpretation <- interpretations ] ++ "\n"
