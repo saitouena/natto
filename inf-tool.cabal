@@ -22,5 +22,6 @@ executable inf-tool
     CRule
     CTRS
     Proof
+    Certificate
   default-language: GHC2021
   ghc-options:      -Wall

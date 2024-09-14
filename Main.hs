@@ -10,6 +10,7 @@ import qualified PolyNat as PN
 import qualified PolyInt as PI
 import qualified PolyNegInt as PNI
 import Proof
+import Certificate
 
 data Command = Command
   { order :: String,
@@ -50,7 +51,7 @@ dispatch (Command o f c) =
   where tool = "z3"
 
 inf :: (CTRS -> [(Term, Term)] -> IO (Maybe Proof)) -> String -> Bool -> IO ()
-inf method filename _cert = do
+inf method filename c = do
   errorOrTRS <- readARI filename
   case errorOrTRS of
     Left e    -> error (show e)
@@ -60,15 +61,18 @@ inf method filename _cert = do
           result <- method ctrs qs
           case result of
             Nothing -> putStrLn "MAYBE"
-            Just p -> report p
+            Just p -> report i p
         _ -> do
               putStrLn "MAYBE"
               putStrLn "only oriented (C)TRSs are supported."
   where
-    report p = do
-      putStrLn "YES"
-      putStrLn ""
-      putStr   (showProof p)
+    report infp pr =
+      if c
+        then putStrLn (certificate infp pr)
+        else do 
+          putStrLn "YES"
+          putStrLn ""
+          putStr   (showProof pr)
 
 polyInt :: String -> CTRS -> [(Term, Term)] -> IO (Maybe Proof)
 polyInt tool ctrs qs = do
