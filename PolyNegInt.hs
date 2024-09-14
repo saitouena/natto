@@ -120,4 +120,4 @@ solve tool ctrs qs = do
       let param = decode ctrs qs model
       checkCTRS param ctrs
       q <- checkQuery param qs
-      return (Just (PolyInt param, q))
+      return (Just (PolyNegInt param, q))
