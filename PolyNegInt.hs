@@ -9,6 +9,8 @@ import TRS
 import CTRS
 import SMT
 import Polynomial as P
+import Proof
+import Order
 
 functions :: CTRS -> (Term, Term) -> [String]
 functions ctrs q = union (Rule.functions q) (CTRS.functions ctrs)
@@ -69,16 +71,15 @@ encodeGtA rule@(l, r) =
         | x <- Rule.variables rule ])
 
 cruleConstraint :: CRule -> Formula
-cruleConstraint (cs, (l, r)) =
-  disj (encodeGeqA (l, r) : [ encodeGtA (v, u) | (u, v) <- cs])
+cruleConstraint (_cs, (l, r)) = encodeGeqA (l, r)
 
-encodePolyNegInt :: CTRS -> (Term, Term) -> Formula
-encodePolyNegInt ctrs q@(s, t) =
-  conj (encodeGtA (t, s) :
+encodePolyNegInt :: CTRS -> [(Term, Term)] -> Formula
+encodePolyNegInt ctrs qs =
+  conj (disj [ encodeGtA (t, s) | (s, t) <- qs ]  :
         [ cruleConstraint crule | crule <- ctrs] ++
         [ SMT.geq (Val 0) (varF0 f) | f <- fs])
   where 
-    fs = union (Rule.functions q) (CTRS.functions ctrs)
+    fs = union (TRS.functions qs) (CTRS.functions ctrs)
 
 -- Decoding functions
 
@@ -88,34 +89,35 @@ decodeInterpretation f n model = (f, (f0, fs))
     f0 = evalExp model (varF0 f)
     fs = [ if evalFormula model (varFi f i) then 1 else 0 | i <- [1 .. n] ]
 
-decode :: CTRS -> Rule -> Model -> P.Algebra
-decode ctrs q model =
+decode :: CTRS -> [(Term, Term)] -> Model -> P.Algebra
+decode ctrs qs model =
   [ decodeInterpretation f n model 
-  | (f, n) <- union (CTRS.signatureOf ctrs) (TRS.signatureOf [q])]
+  | (f, n) <- union (CTRS.signatureOf ctrs) (TRS.signatureOf qs)]
 
 checkCRule :: P.Algebra -> CRule -> IO ()
-checkCRule p rule@(cs, (l, r)) = 
-  if PolyNegInt.geqA p l r || any (\(s, t) -> PolyNegInt.gtA p t s) cs
+checkCRule p rule@(_cs, (l, r)) = 
+  if PolyNegInt.geqA p l r
     then return ()
     else error ("checkCRule: " ++ showCRule rule ++ " is not oriented.\n" ++ P.showAlgebra p ++ "\n")
 
 checkCTRS :: P.Algebra -> CTRS -> IO ()
 checkCTRS a ctrs = mapM_ (checkCRule a) ctrs
 
-checkQuery :: P.Algebra -> Rule -> IO ()
-checkQuery p (s, t) = 
+checkQuery :: P.Algebra -> [(Term, Term)] -> IO (Term, Term)
+checkQuery p [] = error ("checkQuery: no query is not oriented.\n" ++ P.showAlgebra p ++ "\n")
+checkQuery p ((s, t) : qs) =  
   if PolyNegInt.gtA p t s
-    then return ()
-    else error ("checkQuery: " ++ show s ++ " < " ++ show t ++ " is not oriented.\n" ++ P.showAlgebra p ++ "\n")
+    then return (s, t)
+    else checkQuery p qs
 
 solve ::
-  String -> CTRS -> (Term, Term) -> IO (Maybe P.Algebra)
-solve tool ctrs q = do
-  result <- sat tool (encodePolyNegInt ctrs q)
+  String -> CTRS -> [(Term, Term)] -> IO (Maybe Proof)
+solve tool ctrs qs = do
+  result <- sat tool (encodePolyNegInt ctrs qs)
   case result of
     Nothing    -> return Nothing
     Just model -> do
-      let param = decode ctrs q model
+      let param = decode ctrs qs model
       checkCTRS param ctrs
-      checkQuery param q
-      return (Just param)
+      q <- checkQuery param qs
+      return (Just (PolyInt param, q))

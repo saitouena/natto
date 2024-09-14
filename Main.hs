@@ -9,7 +9,7 @@ import INF
 import qualified PolyNat as PN
 import qualified PolyInt as PI
 import qualified PolyNegInt as PNI
-import Order
+import Proof
 
 data Command = Command
   { order :: String,
@@ -45,12 +45,11 @@ dispatch (Command o f c) =
     "poly-nat" -> inf (Main.polyNat tool) f c
     "poly-int" -> inf (Main.polyInt tool) f c
     "poly-negint" -> inf (Main.polyNegInt tool) f c
-    "wpo-poly-nat" -> undefined
+    "wpo-poly-nat" -> error "FIXME"
     _ -> error ("order " ++ o ++ " is not supported")
   where tool = "z3"
 
--- TODO: sophisticate
-inf :: (CTRS -> (Term, Term) -> IO (Maybe Order)) -> String -> Bool -> IO ()
+inf :: (CTRS -> [(Term, Term)] -> IO (Maybe Proof)) -> String -> Bool -> IO ()
 inf method filename _cert = do
   errorOrTRS <- readARI filename
   case errorOrTRS of
@@ -58,36 +57,36 @@ inf method filename _cert = do
     Right i -> do
       case i of
         Oriented (ctrs, qs) -> do
-          result <- method ctrs (tupling qs)
+          result <- method ctrs qs
           case result of
             Nothing -> putStrLn "MAYBE"
-            Just o -> report o
+            Just p -> report p
         _ -> do
               putStrLn "MAYBE"
               putStrLn "only oriented (C)TRSs are supported."
   where
-    report o = do
+    report p = do
       putStrLn "YES"
       putStrLn ""
-      putStr   (show o)
+      putStr   (showProof p)
 
-polyInt :: String -> CTRS -> (Term, Term) -> IO (Maybe Order)
-polyInt tool ctrs q = do
-  m <- PI.solve tool ctrs q
+polyInt :: String -> CTRS -> [(Term, Term)] -> IO (Maybe Proof)
+polyInt tool ctrs qs = do
+  m <- PI.solve tool ctrs qs
   case m of
-    Just a -> return (Just (PolyInt a))
+    Just p -> return (Just p)
     Nothing -> return Nothing
 
-polyNegInt :: String -> CTRS -> (Term, Term) -> IO (Maybe Order)
-polyNegInt tool ctrs q = do
-  m <- PNI.solve tool ctrs q
+polyNegInt :: String -> CTRS -> [(Term, Term)] -> IO (Maybe Proof)
+polyNegInt tool ctrs qs = do
+  m <- PNI.solve tool ctrs qs
   case m of
-    Just a -> return (Just (PolyNegInt a))
+    Just p -> return (Just p)
     Nothing -> return Nothing
 
-polyNat :: String -> CTRS -> (Term, Term) -> IO (Maybe Order)
-polyNat tool ctrs q = do
-  m <- PN.solve tool ctrs q
+polyNat :: String -> CTRS -> [(Term, Term)] -> IO (Maybe Proof)
+polyNat tool ctrs qs = do
+  m <- PN.solve tool ctrs qs
   case m of
-    Just a -> return (Just (PolyNat a))
+    Just p -> return (Just p)
     Nothing -> return Nothing

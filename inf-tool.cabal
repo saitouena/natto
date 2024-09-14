@@ -21,5 +21,6 @@ executable inf-tool
     Order
     CRule
     CTRS
+    Proof
   default-language: GHC2021
   ghc-options:      -Wall

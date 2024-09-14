@@ -1,7 +1,5 @@
 module ARIParser (readARI) where
 
--- TODO: support formats other than infeasibility
-
 import Text.ParserCombinators.Parsec
 
 import Term
