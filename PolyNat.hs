@@ -1,4 +1,4 @@
-module EncodingPolyNat where
+module PolyNat where
 
 import Data.List
 
@@ -8,10 +8,29 @@ import CRule
 import TRS
 import CTRS
 import SMT
-import qualified PolynomialAlgebra as P
+import Polynomial as P
 
 functions :: CTRS -> (Term, Term) -> [String]
 functions ctrs q = union (Rule.functions q) (CTRS.functions ctrs)
+
+geq :: Polynomial -> Polynomial -> Bool
+geq v1 v2 = all p (union (P.variables v1) (P.variables v2))
+  where
+    p x = P.coefficient x v1 >= P.coefficient x v2
+ 
+gt :: Polynomial -> Polynomial -> Bool
+gt v1 v2 = all p (union (P.variables v1) (P.variables v2))
+  where
+    p "" = P.coefficient "" v1 >  P.coefficient "" v2
+    p x  = P.coefficient x  v1 >= P.coefficient x  v2
+
+-- >=_A
+geqA :: Algebra -> Term -> Term -> Bool
+geqA a l r = PolyNat.geq (interpret a l) (interpret a r)
+
+-- >_A
+gtA :: Algebra -> Term -> Term -> Bool
+gtA a l r = PolyNat.gt (interpret a l) (interpret a r)
 
 -- Encoding functions.
 
@@ -32,20 +51,20 @@ coefficient x (V y)
   | x == y    = Val 1
   | otherwise = Val 0
 coefficient x (F f ts) =
-  SMT.plus [ times01 (varFi f i) (coefficient x ti) | (i, ti) <- zip [1..] ts ]
+  SMT.plus [ times01 (varFi f i) (PolyNat.coefficient x ti) | (i, ti) <- zip [1..] ts ]
 
 -- s >=_A t
 encodeGeqA :: Rule -> Formula
 encodeGeqA rule@(l, r) =
   conj (SMT.geq (constantPart l) (constantPart r) :
-        [ SMT.geq (coefficient x l) (coefficient x r) 
+        [ SMT.geq (PolyNat.coefficient x l) (PolyNat.coefficient x r) 
         | x <- Rule.variables rule ])
 
 -- s >_A t
 encodeGtA :: Rule -> Formula
 encodeGtA rule@(l, r) =
   conj (SMT.gt (constantPart l) (constantPart r) :
-        [ SMT.geq (coefficient x l) (coefficient x r) 
+        [ SMT.geq (PolyNat.coefficient x l) (PolyNat.coefficient x r) 
         | x <- Rule.variables rule ])
 
 cruleConstraint :: CRule -> Formula
@@ -75,7 +94,7 @@ decode ctrs q model =
 
 checkCRule :: P.Algebra -> CRule -> IO ()
 checkCRule p rule@(cs, (l, r)) = 
-  if P.geqA p l r || any (\(s, t) -> P.gtA p t s) cs
+  if PolyNat.geqA p l r || any (\(s, t) -> PolyNat.gtA p t s) cs
     then return ()
     else error ("checkCRule: " ++ showCRule rule ++ " is not oriented.\n" ++ P.showAlgebra p ++ "\n")
 
@@ -84,7 +103,7 @@ checkCTRS a ctrs = mapM_ (checkCRule a) ctrs
 
 checkQuery :: P.Algebra -> Rule -> IO ()
 checkQuery p (s, t) = 
-  if P.gtA p t s
+  if PolyNat.gtA p t s
     then return ()
     else error ("checkQuery: " ++ show s ++ " < " ++ show t ++ " is not oriented.\n" ++ P.showAlgebra p ++ "\n")
 

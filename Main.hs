@@ -6,7 +6,9 @@ import Term
 import CTRS
 import ARIParser
 import INF
-import qualified EncodingPolyNat as EPN
+import qualified PolyNat as PN
+import qualified PolyInt as PI
+import qualified PolyNegInt as PNI
 import Order
 
 data Command = Command
@@ -40,9 +42,9 @@ main = dispatch =<< execParser opts
 dispatch :: Command -> IO ()
 dispatch (Command o f c) =
   case o of
-    "poly-nat" -> inf (Main.polyN tool) f c
-    "poly-int" -> error "FIXME"
-    "poly-negint" -> error "FIXME"
+    "poly-nat" -> inf (Main.polyNat tool) f c
+    "poly-int" -> inf (Main.polyInt tool) f c
+    "poly-negint" -> inf (Main.polyNegInt tool) f c
     "wpo-poly-nat" -> undefined
     _ -> error ("order " ++ o ++ " is not supported")
   where tool = "z3"
@@ -67,23 +69,23 @@ inf method filename _cert = do
       putStrLn ""
       putStr   (show o)
 
--- polyZ :: String -> TRS -> TRS -> IO (Maybe Order)
--- polyZ tool st nst = do
---   m <- EP.polyZ tool st nst
---   case m of
---     Just a -> return (Just (PolyInt a))
---     Nothing -> return Nothing
+polyInt :: String -> CTRS -> (Term, Term) -> IO (Maybe Order)
+polyInt tool ctrs q = do
+  m <- PI.solve tool ctrs q
+  case m of
+    Just a -> return (Just (PolyInt a))
+    Nothing -> return Nothing
 
--- polyNegInt :: String -> TRS -> TRS -> IO (Maybe Order)
--- polyNegInt tool st nst = do
---   m <- EP.polyNegInt tool st nst
---   case m of
---     Just a -> return (Just (PolyNegInt a))
---     Nothing -> return Nothing
+polyNegInt :: String -> CTRS -> (Term, Term) -> IO (Maybe Order)
+polyNegInt tool ctrs q = do
+  m <- PNI.solve tool ctrs q
+  case m of
+    Just a -> return (Just (PolyNegInt a))
+    Nothing -> return Nothing
 
-polyN :: String -> CTRS -> (Term, Term) -> IO (Maybe Order)
-polyN tool ctrs q = do
-  m <- EPN.solve tool ctrs q
+polyNat :: String -> CTRS -> (Term, Term) -> IO (Maybe Order)
+polyNat tool ctrs q = do
+  m <- PN.solve tool ctrs q
   case m of
     Just a -> return (Just (PolyNat a))
     Nothing -> return Nothing

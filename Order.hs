@@ -1,6 +1,6 @@
 module Order where
 
-import PolynomialAlgebra
+import Polynomial
 import Precedence
 
 data Order = PolyNat Algebra

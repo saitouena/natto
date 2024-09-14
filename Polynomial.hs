@@ -1,6 +1,6 @@
-module PolynomialAlgebra where
+module Polynomial where
 
--- design choice: do not include encoding stuff in this module!
+-- design choice: do not include domain-sensitive stuff!
 
 import Data.List
 import Data.Maybe
@@ -76,28 +76,9 @@ coefficient x v = fromMaybe 0 (lookup x v)
 variables :: Polynomial -> [String]
 variables v = [ x | (x, _) <- v ]
 
-geq :: Polynomial -> Polynomial -> Bool
-geq v1 v2 = all p (union (variables v1) (variables v2))
-  where
-    p x = coefficient x v1 >= coefficient x v2
- 
-gt :: Polynomial -> Polynomial -> Bool
-gt v1 v2 = all p (union (variables v1) (variables v2))
-  where
-    p "" = coefficient "" v1 >  coefficient "" v2
-    p x  = coefficient x  v1 >= coefficient x  v2
-
 interpret :: Algebra -> Term -> Polynomial
 interpret _ (V x) = var x 
 interpret a (F f ts)
   | Just (a0, as) <- lookup f a = 
     plus (num a0 : [ times ai (interpret a ti) | (ai, ti) <- zip as ts ])
 interpret _ _ = error "interpret"
-
--- >=_A
-geqA :: Algebra -> Term -> Term -> Bool
-geqA a l r = geq (interpret a l) (interpret a r)
-
--- >_A
-gtA :: Algebra -> Term -> Term -> Bool
-gtA a l r = gt (interpret a l) (interpret a r)

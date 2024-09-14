@@ -9,13 +9,15 @@ executable inf-tool
   other-modules: 
     ARIParser
     INF
-    PolynomialAlgebra
+    Polynomial
     Precedence
     Rule
     SMT
     TRS
     Term
-    EncodingPolyNat
+    PolyNat
+    PolyInt
+    PolyNegInt 
     Order
     CRule
     CTRS
