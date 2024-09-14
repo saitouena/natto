@@ -62,7 +62,9 @@ inf method filename _cert = do
           case result of
             Nothing -> putStrLn "MAYBE"
             Just o -> report o
-        _ -> error ("only oriented (C)TRSs are supported.")
+        _ -> do
+              putStrLn "MAYBE"
+              putStrLn "only oriented (C)TRSs are supported."
   where
     report o = do
       putStrLn "YES"
