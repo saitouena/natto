@@ -238,7 +238,8 @@ encodeWPO ctrs qs =
         [ implies (varGeqWPO table rule) (encodeGeqWPO table rule) | rule <- table ])
   where 
     fs = union (CTRS.signatureOf ctrs) (TRS.signatureOf qs)
-    table = nub [ (s, t) | (l, r) <- ctrs2trs ctrs ++ qs, s <- subterms l, t <- subterms r ]
+    table = nub ([ (s, t) | (l, r) <- (ctrs2trs ctrs), s <- subterms l, t <- subterms r ] ++ 
+                 [ (s, t) | (l, r) <- qs, s <- subterms r, t <- subterms l ])
 
 -- -- Decoding functions
 
