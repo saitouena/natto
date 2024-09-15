@@ -24,6 +24,12 @@ showPrecedence a =
   "  " ++ showPrecedence' (sortBy f a) ++ "\n\n"
   where f (_,m) (_,n) = compare n m
 
+-- guarantee integers to be natural numbers
+shift :: Precedence -> Precedence
+shift pr = [ (f, n + (-m)) | (f, n) <- pr ]
+  where
+    m = minimum [ n | (_, n) <- pr]
+
 -- f >= g
 geqPrec :: Precedence -> Term -> Term -> Bool
 geqPrec p (F f _) (F g _)

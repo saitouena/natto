@@ -9,6 +9,8 @@ import CTRS
 import TRS
 import CRule
 import Order
+import Precedence
+import Status
 
 funapp :: String -> [Content] -> Content
 funapp nam content = Elem (unode "funapp" (Elem (unode "name" nam) : content))
@@ -95,16 +97,22 @@ linear_interpretation dom sig alg =
 precedence :: Int -> Content
 precedence n = Elem (unode "precedence" (show n))
 
--- statusPrecedence :: TRS -> Precedence -> Element
--- statusPrecedence trs prec =
---   unode "statusPrecedence" (do {
---     (n, f) <-  zip [0..] (reverse prec);
---     return (unode "statusPrecedenceEntry" [
---       Elem (name f),
---       Certificate.arity f trs,
---       Certificate.precedence n,
---       Elem (unode "lex" ())
---     ])})
+status :: Status -> String -> Content
+status st f =
+  case lookup f st of
+    Nothing -> error ("function symbol " ++ f ++ " is not found in status " ++ showStatus st)
+    Just bs -> Elem (unode "status" [ unode "position" (show i) | (i :: Int, b) <- zip [1..] bs, b ])
+
+precedenceStatus :: Signature -> Precedence -> Status -> Element
+precedenceStatus sig prec st =
+  unode "precedenceStatus" (do {
+    (f, n) <-  shift prec;
+    return (unode "precedenceStatusEntry" [
+      Elem (name f),
+      Certificate.arity f sig,
+      Certificate.precedence n,
+      status st f
+    ])})
 
 nonreachableCorewritePair :: Signature -> Order -> Element
 nonreachableCorewritePair sig (PolyNat a) =
@@ -113,7 +121,9 @@ nonreachableCorewritePair sig (PolyInt a) =
   unode "nonreachableCorewritePair" (linear_interpretation "integers" sig a)
 nonreachableCorewritePair sig (PolyNegInt a) =
   unode "nonreachableCorewritePair" (linear_interpretation "negativeIntegers" sig a)
-nonreachableCorewritePair _ (WPO _ _ _) = error "WPO is not supported"
+nonreachableCorewritePair sig (WPO a p st) =
+  unode "nonreachableCorewritePair"
+    (unode "weightedPathOrder" [ precedenceStatus sig p st, linear_interpretation "naturals" sig a ])
 
 nonreachabilityProof :: Signature -> Order -> Element
 nonreachabilityProof s order =
