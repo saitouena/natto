@@ -125,31 +125,31 @@ coefficient x (V y)
 coefficient x (F f ts) =
   SMT.plus [ times01 (varFi f i) (WPO.coefficient x ti) | (i, ti) <- zip [1..] ts ]
 
--- -- s >=_A t
+-- s >=_A t
 encodeGeqA :: Rule -> Formula
 encodeGeqA rule@(l, r) =
   conj (SMT.geq (constantPart l) (constantPart r) :
         [ SMT.geq (WPO.coefficient x l) (WPO.coefficient x r) 
         | x <- Rule.variables rule ])
 
--- -- s >_A t
+-- s >_A t
 encodeGtA :: Rule -> Formula
 encodeGtA rule@(l, r) =
   conj (SMT.gt (constantPart l) (constantPart r) :
         [ SMT.geq (WPO.coefficient x l) (WPO.coefficient x r) 
         | x <- Rule.variables rule ])
 
--- -- f >= g
+-- f >= g
 encodeGeqPrec :: Rule -> Formula
 encodeGeqPrec (F f _, F g _) = SMT.geq (varPrec f) (varPrec g)
 encodeGeqPrec _ = error "encodeGeqPrec"
 
--- -- f > g
+-- f > g
 encodeGtPrec :: Rule -> Formula
 encodeGtPrec (F f _, F g _) = SMT.gt (varPrec f) (varPrec g)
 encodeGtPrec _ = error "encodeGtPrec"
 
--- -- s >_wpo t
+-- s >_wpo t
 encodeGtWPO :: Table -> Rule -> Formula
 encodeGtWPO _ rl@(V _, _) = encodeGtA rl
 encodeGtWPO table rl@(F _ _, V _) =
@@ -241,7 +241,7 @@ encodeWPO ctrs qs =
     table = nub ([ (s, t) | (l, r) <- (ctrs2trs ctrs), s <- subterms l, t <- subterms r ] ++ 
                  [ (s, t) | (l, r) <- qs, s <- subterms r, t <- subterms l ])
 
--- -- Decoding functions
+-- Decoding functions
 
 decodeInterpretation :: String -> Int -> Model -> Interpretation
 decodeInterpretation f n model = (f, (f0, fs))
