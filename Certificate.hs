@@ -113,7 +113,7 @@ nonreachableCorewritePair sig (PolyInt a) =
   unode "nonreachableCorewritePair" (linear_interpretation "integers" sig a)
 nonreachableCorewritePair sig (PolyNegInt a) =
   unode "nonreachableCorewritePair" (linear_interpretation "negativeIntegers" sig a)
-nonreachableCorewritePair _ (WPO _ _) = error "WPO is not supported"
+nonreachableCorewritePair _ (WPO _ _ _) = error "WPO is not supported"
 
 nonreachabilityProof :: Signature -> Order -> Element
 nonreachabilityProof s order =

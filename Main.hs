@@ -11,6 +11,7 @@ import qualified PolyInt as PI
 import qualified PolyNegInt as PNI
 import Proof
 import Certificate
+import WPO
 
 data Command = Command
   { order :: String,
@@ -46,7 +47,7 @@ dispatch (Command o f c) =
     "poly-nat" -> inf (Main.polyNat tool) f c
     "poly-int" -> inf (Main.polyInt tool) f c
     "poly-negint" -> inf (Main.polyNegInt tool) f c
-    "wpo-poly-nat" -> error "FIXME"
+    "wpo" -> inf (Main.wpo tool) f c
     _ -> error ("order " ++ o ++ " is not supported")
   where tool = "z3"
 
@@ -93,6 +94,13 @@ polyNegInt tool ctrs qs = do
 polyNat :: String -> CTRS -> [(Term, Term)] -> IO (Maybe Proof)
 polyNat tool ctrs qs = do
   m <- PN.solve tool ctrs qs
+  case m of
+    Just p -> return (Just p)
+    Nothing -> return Nothing
+
+wpo :: String -> CTRS -> [(Term, Term)] -> IO (Maybe Proof)
+wpo tool ctrs qs = do
+  m <- WPO.solve tool ctrs qs
   case m of
     Just p -> return (Just p)
     Nothing -> return Nothing

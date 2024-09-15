@@ -23,5 +23,7 @@ executable inf-tool
     CTRS
     Proof
     Certificate
+    Status
+    WPO
   default-language: GHC2021
   ghc-options:      -Wall

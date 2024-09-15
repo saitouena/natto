@@ -6,11 +6,15 @@ module WPO where
 import Data.List
 import Term
 import Rule
+import CRule
+import TRS
 import CTRS
 import SMT
 import Polynomial as P
 import Precedence
 import Status
+import Proof
+import Order
 
 type Parameter = (P.Algebra, Precedence, Status)
 
@@ -167,6 +171,30 @@ encodeGtWPO table rl@(F f ss, F g ts) =
     ]
   ]
 
+
+-- s >=_wpo t
+encodeGeqWPO :: Table -> Rule -> Formula
+encodeGeqWPO _ (V x, V y) = if x == y then top else bottom
+encodeGeqWPO _ rl@(V _, _) = encodeGtA rl
+encodeGeqWPO table rl@(F _ _, V _) =
+  disj [ encodeGtA rl, conj [ encodeGeqA rl, encodeWPOSub table rl] ]
+encodeGeqWPO table rl@(F f ss, F g ts) =
+  disj [ encodeGtA rl,
+    conj [ encodeGeqA rl,
+      disj [
+        encodeWPOSub table rl,
+        conj [
+          encodeWPOArgs table rl,
+          disj [
+            encodeGtPrec rl,
+            -- only strict precedence is considered for now
+            if f == g then encodeGeqWPOLex table f ss ts else bottom
+          ]
+        ]
+      ]
+    ]
+  ]
+
 encodeWPOSub :: Table -> Rule -> Formula
 encodeWPOSub table (F f ss, t) =
  disj [ conj [ varStatus f i, varGeqWPO table (s', t) ] | (s', i) <- zip ss [1..] ]
@@ -197,126 +225,72 @@ encodeGeqWPOLex' tbl f i (s : ss) (t : ts) =
          conj [ implies (varStatus f i) (varGeqWPO tbl (s, t)), encodeGtWPOLex' tbl f (i+1) ss ts ] ]
 encodeGeqWPOLex' _ _ _ _ _ = error "length of terms must be the same"
 
--- encodeGtSPO1 :: Table -> Rule -> Formula
--- encodeGtSPO1 table (F _ ss, t) =
---   disj [ if si == t then top else varGtSPO table (si, t) | si <- ss ]
--- encodeGtSPO1 _ _ = error "encodeGtSPO1"
-
--- encodeGtSPO23 :: Table -> Rule -> Formula
--- encodeGtSPO23 table (s@(F _ ss), t@(F _ ts)) =
---   conj [conj [ varGtSPO table (s, ti) | ti <- ts ],
---         disj [ encodeGtB (s, t), 
---               conj [encodeGeqB (s, t), encodeGtSPOLex table ss ts]]]
--- encodeGtSPO23 _ _ = error "encodeGtSPO2"
-
--- -- ss >_spo^lex ts
--- encodeGtSPOLex :: Table -> [Term] -> [Term] -> Formula
--- encodeGtSPOLex _ [] []       = bottom
--- encodeGtSPOLex _ [] (_ : _)  = bottom
--- encodeGtSPOLex _ (_ : _) []  = top
--- encodeGtSPOLex table (s : ss) (t : ts) =
---   disj [varGtSPO table (s, t),
---         if s == t then encodeGtSPOLex table ss ts else bottom ]
-
--- encodeWPO :: TRS -> Formula
--- encodeWPO trs =
---   conj ([ varGtSPO table rule | rule <- trs ] ++
---         [ conj [SMT.geq (varF0 f) (Val 0), 
---                 SMT.geq (varF0 (f ++ "#")) (Val 0)]
---         | f <- fs ] ++
---         [ encodeGeqA rule | rule <- trs ] ++
---         [ implies (varGtSPO  table rule) (encodeGtSPO  table rule) | rule <- table ])
---   where 
---     fs = TRS.functions trs
---     table = nub [ (s, t) | (l, r) <- trs, s <- subterms l, t <- subterms r ]
-
--- encodeWPO_nosharp :: TRS -> Formula
--- encodeWPO_nosharp trs =
---   conj (encodeWPO trs : 
---         [ SMT.eq (varF0 f) (varF0 (f ++ "#")) | (f, _) <- sig ] ++
---         [ conj [ iff (varFi f i) (varFi (f ++ "#") i)  | (f, n) <- sig, i <- [1..n] ]])
---   where
---     sig = TRS.signatureOf trs
-
--- encodeWPO_noprec :: TRS -> Formula
--- encodeWPO_noprec trs =
---   conj (encodeWPO trs : 
---         [ SMT.eq (varPrec f) (Val 0) | f <- TRS.functions trs ])
-
--- -- Encoding functions for WPO.
-
--- encodeLinearWPO :: TRS -> Formula
--- encodeLinearWPO trs =
---   conj (encodeWPO trs : 
---         [ SMT.eq (varF0 f) (varF0 (f ++ "#")) | (f, _) <- sig ] ++
---         [ conj [varFi f i, varFi (f ++ "#") i] | (f, n) <- sig, i <- [1..n] ])
---   where
---     sig = TRS.signatureOf trs
-
--- -- Encoding functions for KBO.
-
--- varW0 :: Exp
--- varW0 = Var "w0"
-
--- encodeValidityOfWeight :: Signature -> Formula
--- encodeValidityOfWeight sig =
---   conj (Gt varW0 (Val 0) :
---         [ Geq (varF0 f) varW0   | (f, 0) <- sig ] ++
---         [ Geq (varF0 f) (Val 0) | (f, n) <- sig, n > 0 ])
-
--- encodeAdmissibility1 :: Signature -> String -> Formula
--- encodeAdmissibility1 sig f =
---   disj [Gt (varF0 f) (Val 0),
---         conj [ Geq (varPrec f) (varPrec g) | (g, _) <- sig ] ]
-
--- encodeAdmissibility :: Signature -> Formula
--- encodeAdmissibility sig = 
---   conj [ encodeAdmissibility1 sig f | (f, 1) <- sig ] 
-
--- encodeKBO :: TRS -> Formula
--- encodeKBO trs =
---   conj [encodeLinearWPO trs,
---         encodeValidityOfWeight sig,
---         encodeAdmissibility sig ]
---   where
---     sig = TRS.signatureOf trs
+encodeWPO :: CTRS -> [(Term, Term)] -> Formula
+encodeWPO ctrs qs =
+  conj (disj [ varGtWPO table (t, s) | (s, t) <- qs ] :
+        [ varGeqWPO table rule | (_, rule) <- ctrs ] ++
+        [ SMT.geq (varF0 f) (Val 0) | (f, _) <- fs ] ++
+         -- pi-simplicity
+        [ implies (varStatus f i) (varFi f i) | (f, n) <- fs, i <- [1..n] ] ++
+        -- strict precedence 
+        [ Distinct [ varPrec f | (f, _) <- fs ] ] ++
+        [ implies (varGtWPO table rule) (encodeGtWPO table rule) | rule <- table ] ++
+        [ implies (varGeqWPO table rule) (encodeGeqWPO table rule) | rule <- table ])
+  where 
+    fs = union (CTRS.signatureOf ctrs) (TRS.signatureOf qs)
+    table = nub [ (s, t) | (l, r) <- ctrs2trs ctrs ++ qs, s <- subterms l, t <- subterms r ]
 
 -- -- Decoding functions
 
--- decodeInterpretation :: String -> Int -> Model -> Interpretation
--- decodeInterpretation f n model = (f, (f0, fs))
---   where 
---     f0 = evalExp model (varF0 f)
---     fs = [ if evalFormula model (varFi f i) then 1 else 0 | i <- [1 .. n] ]
+decodeInterpretation :: String -> Int -> Model -> Interpretation
+decodeInterpretation f n model = (f, (f0, fs))
+  where 
+    f0 = evalExp model (varF0 f)
+    fs = [ if evalFormula model (varFi f i) then 1 else 0 | i <- [1 .. n] ]
 
--- decodeAlgebra :: TRS -> Model -> Algebra
--- decodeAlgebra trs model =
---   [ decodeInterpretation g n model 
---   | (f, n) <- TRS.signatureOf trs, g <- [f, f ++ "#"] ]
+decodeAlgebra :: Signature -> Model -> Algebra
+decodeAlgebra sig model =
+  [ decodeInterpretation f n model | (f, n) <- sig ]
 
--- decodePrecedence :: TRS -> Model -> Precedence
--- decodePrecedence trs model =
---   [ (f, evalExp model (varPrec f)) | f <- TRS.functions trs ]
+decodePrecedence :: Signature -> Model -> Precedence
+decodePrecedence sig model =
+  [ (f, evalExp model (varPrec f)) | (f, _) <- sig ]
 
--- decode :: TRS -> Model -> Parameter
--- decode trs model =
---   (decodeAlgebra trs model,
---    decodePrecedence trs model)
+decodeStatus :: Signature -> Model -> Status
+decodeStatus sig model =
+  [ (f, [ evalFormula model (varStatus f i) | i <- [1..n] ]) | (f, n) <- sig ]
 
--- checkGtGWPO :: Parameter -> TRS -> IO ()
--- checkGtGWPO _ [] = return ()
--- checkGtGWPO param (rule@(s, t) : trs)
---   | gtGWPO param s t = checkGtGWPO param trs
---   | otherwise       = 
---     error ("checkGtGWPO: " ++ showRule rule ++ " is not oriented.\n" ++ show (Linear param) ++ "\n")
+decode :: CTRS -> [(Term, Term)] -> Model -> Parameter
+decode ctrs qs model =
+  (decodeAlgebra sig model,
+   decodePrecedence sig model,
+   decodeStatus sig model)
+  where sig =  union (CTRS.signatureOf ctrs) (TRS.signatureOf qs)
 
--- solve :: (TRS -> Formula) -> String -> TRS -> IO (Maybe Order)
--- solve encode tool trs = do
---   result <- sat tool (encode trs)
---   case result of
---     Nothing    -> return Nothing
---     Just model -> do
---       let param = decode trs model
---       checkGtGWPO param trs
---       return (Just (Linear param))
+checkCRule :: Parameter -> CRule -> IO ()
+checkCRule p rule@(_cs, (l, r)) = 
+  if geqWPO p l r
+    then return ()
+    else error ("checkCRule: " ++ showCRule rule ++ " is not oriented.\n" ++ showParameter p ++ "\n")
 
+checkCTRS :: Parameter -> CTRS -> IO ()
+checkCTRS p ctrs = mapM_ (checkCRule p) ctrs
+
+checkQuery :: Parameter -> [(Term, Term)] -> IO (Term, Term)
+checkQuery p [] = error ("checkQuery: no query is not oriented.\n" ++ showParameter p ++ "\n")
+checkQuery p ((s, t) : qs) =  
+  if gtWPO p t s
+    then return (s, t)
+    else checkQuery p qs
+
+solve ::
+  String -> CTRS -> [(Term, Term)] -> IO (Maybe Proof)
+solve tool ctrs qs = do
+  result <- sat tool (encodeWPO ctrs qs)
+  case result of
+    Nothing    -> return Nothing
+    Just model -> do
+      let param@(a, p, st) = decode ctrs qs model
+      checkCTRS param ctrs
+      q <- checkQuery param qs
+      return (Just (WPO a p st, q))
