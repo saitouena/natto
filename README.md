@@ -4,7 +4,7 @@
 
 - GNU/Make
 - Glasgow Haskell Compiler 9.2.4 (or higher)
-- Z3 version 4.8.11 (or higher)
+- Z3 version 4.8.11 (or higher); Make sure to add this to PATH.
 
 2. Compilation: `make` produces the executable `inf-tool`.
 
