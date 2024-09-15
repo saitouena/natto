@@ -47,10 +47,3 @@ subset xs ys = all p xs
 variableCondition :: Rule -> Bool
 variableCondition (V _, _) = False
 variableCondition (l, r)   = subset (Term.variables r) (Term.variables l)
-
--- l^# -> r^#
-mark :: Rule -> Rule
-mark (l, r) = (Term.mark l, Term.mark r)
-
-mark' :: Rule -> Rule
-mark' (l, r) = (Term.mark' l, Term.mark' r)

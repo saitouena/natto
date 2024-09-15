@@ -89,16 +89,3 @@ substitute (F f ts) sigma      = F f [ substitute t sigma | t <- ts ]
 -- Dom(sigma)
 domain :: Subst -> [String]
 domain sigma = nub [ x | (x, _) <- sigma ]
-
-
--- t^#
-mark :: Term -> Term
-mark (V _)    = error "mark"
-mark (F f ts) = F (f ++ "#") ts
--- mark (F f ts) = F f ts
-
--- a variant of t^#
--- variables also can be marked
-mark' :: Term -> Term
-mark' x@(V _)    = x
-mark' (F f ts) = F (f ++ "#") ts
