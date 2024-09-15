@@ -1,31 +1,41 @@
 module Order where
 
-import Polynomial
+import Polynomial as P
+import MaxPlus as MP
 import Precedence
 import Status
 
-data Order = PolyNat Algebra
-           | PolyInt Algebra
-           | PolyNegInt Algebra
-           | WPO Algebra Precedence Status
+data Order = PolyNat P.Algebra
+           | PolyInt P.Algebra
+           | PolyNegInt P.Algebra
+           | LinearWPO P.Algebra Precedence Status
+           | MaxPlusWPO MP.Algebra Precedence Status
 
 instance Show Order where
   show (PolyNat a) =
     "linear polynomial interpretations on natural numbers:\n" ++
     "\n" ++
-    showAlgebra a
+    P.showAlgebra a
   show (PolyInt a) =
     "linear polynomial interpretations on integers:\n" ++
     "\n" ++
-    showAlgebra a
+    P.showAlgebra a
   show (PolyNegInt a) =
     "linear polynomial interpretations on negative integers:\n" ++
     "\n" ++
-    showAlgebra a
-  show (WPO a p st) =
+    P.showAlgebra a
+  show (LinearWPO a p st) =
     "weighted path orer with linear polynomial on natural numbers:\n" ++
     "\n" ++
-    showAlgebra a ++
+    P.showAlgebra a ++
+    "\n" ++
+    showPrecedence p ++
+    "\n" ++
+    showStatus st
+  show (MaxPlusWPO a p st) =
+    "weighted path orer with max/plus on natural numbers:\n" ++
+    "\n" ++
+    MP.showAlgebra a ++
     "\n" ++
     showPrecedence p ++
     "\n" ++

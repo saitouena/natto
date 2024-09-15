@@ -1,6 +1,6 @@
-module WPO where
+module MaxPlusWPO where
 
--- WPO with linear polynomial on N
+-- WPO with max/plus on N
 -- strict precedence (not quasi-)
 
 import Data.List
@@ -10,41 +10,23 @@ import CRule
 import TRS
 import CTRS
 import SMT
-import Polynomial as P
+import MaxPlus as MP
 import Precedence
 import Status
 import Proof
 import Order
+import SymbolicMaxPlus as SMaxPlus
 
-type Parameter = (P.Algebra, Precedence, Status)
+type Parameter = (MP.Algebra, Precedence, Status)
 
 showParameter :: Parameter -> String
 showParameter (a, p, st) =
-  showAlgebra a ++
+  MP.showAlgebra a ++
   showPrecedence p ++
   showStatus st
 
 functions :: CTRS -> (Term, Term) -> [String]
 functions ctrs q = union (Rule.functions q) (CTRS.functions ctrs)
-
-geqPol :: Polynomial -> Polynomial -> Bool
-geqPol v1 v2 = all p (union (P.variables v1) (P.variables v2))
-  where
-    p x = P.coefficient x v1 >= P.coefficient x v2
- 
-gtPol :: Polynomial -> Polynomial -> Bool
-gtPol v1 v2 = all p (union (P.variables v1) (P.variables v2))
-  where
-    p "" = P.coefficient "" v1 >  P.coefficient "" v2
-    p x  = P.coefficient x  v1 >= P.coefficient x  v2
-
--- >=_A
-geqA :: Algebra -> Term -> Term -> Bool
-geqA a l r = WPO.geqPol (interpret a l) (interpret a r)
-
--- >_A
-gtA :: Algebra -> Term -> Term -> Bool
-gtA a l r = WPO.gtPol (interpret a l) (interpret a r)
 
 geqWPO :: Parameter -> Term -> Term -> Bool
 geqWPO (_, _, _) (V x) (V y) = x == y
@@ -90,11 +72,17 @@ gtWPOLex param (s : ss) (t : ts) =
 
 type Table = [(Term,Term)]
 
+-- f(x_1, x_2)
+-- max { a_0_f, b_1 x_1 + a_1, b_2 x_2 + a_2 }
+
 varF0 :: String -> Exp
 varF0 f = Var ("a_0_" ++ f) 
 
-varFi :: String -> Int -> Formula
-varFi f i = FVar ("a_" ++ show i ++ "_" ++ f) 
+varFi :: String -> Int -> Exp
+varFi f i = Var ("a_" ++ show i ++ "_" ++ f) 
+
+varF'i :: String -> Int -> Formula
+varF'i f i = FVar ("b_" ++ show i ++ "_" ++ f) 
 
 varPrec :: String -> Exp
 varPrec f = Var ("p_" ++ f)
@@ -112,32 +100,20 @@ varGtWPO table rule
   | Just i <- elemIndex rule table = FVar ("gtWPO_" ++ show i)
   | otherwise                      = error "varGtWPO"
 
-constantPart :: Term -> Exp
-constantPart (V _)    = Val 0
-constantPart (F f ts) =
-  SMT.plus (varF0 f : [ times01 (varFi f i) (constantPart ti)
-                      | (i,ti) <- zip [1..] ts ])
-
-coefficient :: String -> Term -> Exp
-coefficient x (V y)
-  | x == y    = Val 1
-  | otherwise = Val 0
-coefficient x (F f ts) =
-  SMT.plus [ times01 (varFi f i) (WPO.coefficient x ti) | (i, ti) <- zip [1..] ts ]
+symbolicMaxPlus :: Term -> SymbolicMaxPlus
+symbolicMaxPlus (V x) = SMaxPlus.var x
+symbolicMaxPlus (F f ts) =
+   SMaxPlus.flatten (SMaxPlus.const (varF0 f) : [ multiplyAdd f i ti | (i, ti) <- zip [1..] ts ])
+  where
+    multiplyAdd fname i ti = SMaxPlus.addConstant (varFi fname i) (SMaxPlus.mult (varF'i fname i) (symbolicMaxPlus ti))
 
 -- s >=_A t
 encodeGeqA :: Rule -> Formula
-encodeGeqA rule@(l, r) =
-  conj (SMT.geq (constantPart l) (constantPart r) :
-        [ SMT.geq (WPO.coefficient x l) (WPO.coefficient x r) 
-        | x <- Rule.variables rule ])
+encodeGeqA (l, r) = SMaxPlus.encodeGeq (symbolicMaxPlus l) (symbolicMaxPlus r)
 
 -- s >_A t
 encodeGtA :: Rule -> Formula
-encodeGtA rule@(l, r) =
-  conj (SMT.gt (constantPart l) (constantPart r) :
-        [ SMT.geq (WPO.coefficient x l) (WPO.coefficient x r) 
-        | x <- Rule.variables rule ])
+encodeGtA (l, r) = SMaxPlus.encodeGt (symbolicMaxPlus l) (symbolicMaxPlus r)
 
 -- f >= g
 encodeGeqPrec :: Rule -> Formula
@@ -230,8 +206,9 @@ encodeWPO ctrs qs =
   conj (disj [ varGtWPO table (t, s) | (s, t) <- qs ] :
         [ varGeqWPO table rule | (_, rule) <- ctrs ] ++
         [ SMT.geq (varF0 f) (Val 0) | (f, _) <- fs ] ++
+        [ SMT.geq (varFi f i) (Val 0) | (f, n) <- fs, i <- [1..n] ] ++
          -- pi-simplicity
-        [ implies (varStatus f i) (varFi f i) | (f, n) <- fs, i <- [1..n] ] ++
+        [ implies (varStatus f i) (varF'i f i) | (f, n) <- fs, i <- [1..n] ] ++
         -- strict precedence 
         [ Distinct [ varPrec f | (f, _) <- fs ] ] ++
         [ implies (varGtWPO table rule) (encodeGtWPO table rule) | rule <- table ] ++
@@ -243,11 +220,13 @@ encodeWPO ctrs qs =
 
 -- Decoding functions
 
-decodeInterpretation :: String -> Int -> Model -> Interpretation
-decodeInterpretation f n model = (f, (f0, fs))
+decodeInterpretation :: String -> Int -> Model -> MP.Interpretation
+decodeInterpretation f n model = (f, (f0, ff's))
   where 
     f0 = evalExp model (varF0 f)
-    fs = [ if evalFormula model (varFi f i) then 1 else 0 | i <- [1 .. n] ]
+    evalf fname i = evalExp model (varFi fname i)
+    evalf' fname i = if evalFormula model (varF'i fname i) then 1 else 0
+    ff's = [ (evalf f i, evalf' f i) | i <- [1 .. n] ]
 
 decodeAlgebra :: Signature -> Model -> Algebra
 decodeAlgebra sig model =
@@ -294,4 +273,4 @@ solve tool ctrs qs = do
       let param@(a, p, st) = decode ctrs qs model
       checkCTRS param ctrs
       q <- checkQuery param qs
-      return (Just (WPO a p st, q))
+      return (Just (MaxPlusWPO a p st, q))

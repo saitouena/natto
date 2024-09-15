@@ -121,9 +121,10 @@ nonreachableCorewritePair sig (PolyInt a) =
   unode "nonreachableCorewritePair" (linear_interpretation "integers" sig a)
 nonreachableCorewritePair sig (PolyNegInt a) =
   unode "nonreachableCorewritePair" (linear_interpretation "negativeIntegers" sig a)
-nonreachableCorewritePair sig (WPO a p st) =
+nonreachableCorewritePair sig (LinearWPO a p st) =
   unode "nonreachableCorewritePair"
     (unode "weightedPathOrder" [ precedenceStatus sig p st, linear_interpretation "naturals" sig a ])
+nonreachableCorewritePair _sig (MaxPlusWPO _a _p _st) = error "to be supported"
 
 nonreachabilityProof :: Signature -> Order -> Element
 nonreachabilityProof s order =

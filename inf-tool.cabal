@@ -24,6 +24,10 @@ executable inf-tool
     Proof
     Certificate
     Status
-    WPO
+    LinearWPO
+    MaxPlusWPO
+    MaxPlus
+    SymbolicMaxPlus
+    SymbolicPolynomial
   default-language: GHC2021
   ghc-options:      -Wall
