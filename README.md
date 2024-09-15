@@ -9,3 +9,5 @@
 2. Compilation: `make` produces the executable `inf-tool`.
 
 3. For testing, run `./inf-tool -o poly-negint -f example/ack.ari`
+
+4. Install by `cabal install` or something
