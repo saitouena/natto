@@ -5,7 +5,6 @@ import Term
 import Rule
 
 type TRS       = [Rule]
-type Overlap   = (Rule, Position, Rule, Subst)
 
 type Equation = (Term, Term)
 type ES = [Equation]
