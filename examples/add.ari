@@ -1,7 +1,0 @@
-(format TRS :problem infeasibility)
-(fun add 2)
-(fun s 1)
-(fun 0 0)
-(rule (add 0 y) y)
-(rule (add (s x) y) (s (add x y)))
-(infeasible? (= (add (s x) y) y))
