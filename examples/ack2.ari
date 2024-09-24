@@ -1,0 +1,8 @@
+(format CTRS oriented :problem infeasibility)
+(fun ack 2)
+(fun s 1)
+(fun 0 0)
+(rule (ack (s m) (s n)) (ack m (ack (s m) n)))
+(rule (ack (s m) 0) (ack m (s 0)))
+(rule (ack 0 n) (s n))
+(infeasible? (= x (s x)))

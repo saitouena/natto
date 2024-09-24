@@ -1,0 +1,33 @@
+name:          inf-tool
+version:       0.0.0.0
+build-type:    Simple
+cabal-version: >=1.10
+
+executable inf-tool
+  main-is:          Main.hs
+  build-depends:    base, parsec, process, directory, containers, xml, optparse-applicative
+  other-modules: 
+    ARIParser
+    INF
+    Polynomial
+    Precedence
+    Rule
+    SMT
+    TRS
+    Term
+    PolyNat
+    PolyInt
+    PolyNegInt 
+    Order
+    CRule
+    CTRS
+    Proof
+    Certificate
+    Status
+    LinearWPO
+    MaxPlusWPO
+    MaxPlus
+    SymbolicMaxPlus
+    SymbolicPolynomial
+  default-language: GHC2021
+  ghc-options:      -Wall
