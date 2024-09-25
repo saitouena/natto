@@ -235,7 +235,7 @@ encodeGeqSPOLex' :: Table -> String -> Int -> [Term] -> [Term] -> Formula
 encodeGeqSPOLex' _ _ _ [] [] = top
 encodeGeqSPOLex' tbl f i (s : ss) (t : ts) =
   disj [ conj [ varStatus f i, varGtSPO tbl (s, t) ],
-         conj [ implies (varStatus f i) (varGeqSPO tbl (s, t)), encodeGtSPOLex' tbl f (i+1) ss ts ] ]
+         conj [ implies (varStatus f i) (varGeqSPO tbl (s, t)), encodeGeqSPOLex' tbl f (i+1) ss ts ] ]
 encodeGeqSPOLex' _ _ _ _ _ = error "length of terms must be the same"
 
 encodeGeqMSPO :: Table -> Rule -> Formula
