@@ -64,18 +64,18 @@ geqSPO _ (V _) (F _ _) = False
 geqSPO param@(_, _, st) s@(F _ _) t@(V _) =
   any (\s' -> geqSPO param s' t) (args st s)
 geqSPO param@(_, _, st) s@(F _ _) t@(F _ _) = 
-  (any (\s' -> geqSPO param s' t) (args st s) ||
-    (all (\t' -> gtSPO param s t') (args st t) &&
-    (gtSq param s t || (geqSq param s t && geqSPOLex param (args st s) (args st t)))))
+  any (\s' -> geqSPO param s' t) (args st s) ||
+  (all (\t' -> gtSPO param s t') (args st t) &&
+    (gtSq param s t || (geqSq param s t && geqSPOLex param (args st s) (args st t))))
 
 gtSPO :: Parameter -> Term -> Term -> Bool
 gtSPO _ (V _) _ = False
 gtSPO param@(_, _, st) s@(F _ _) t@(V _) =
   any (\s' -> geqSPO param s' t) (args st s)
 gtSPO param@(_, _, st) s@(F _ _) t@(F _ _) = 
-  (any (\s' -> geqSPO param s' t) (args st s) ||
-    (all (\t' -> gtSPO param s t') (args st t) &&
-    (gtSq param s t || (geqSq param s t && gtSPOLex param (args st s) (args st t)))))
+  any (\s' -> geqSPO param s' t) (args st s) ||
+  (all (\t' -> gtSPO param s t') (args st t) &&
+    (gtSq param s t || (geqSq param s t && gtSPOLex param (args st s) (args st t))))
 
 -- args are assumed to be already filtered
 geqSPOLex :: Parameter -> [Term] -> [Term] -> Bool
@@ -172,23 +172,6 @@ encodeGtSq (s@(F _ _), t@(F _ _)) =
   disj [ encodeGtA (s, t), conj [ encodeGeqA (s, t), encodeGtPrec (s, t) ] ]
 encodeGtSq _ = bottom
 
--- s >_spo t
-encodeGtSPO :: Table -> Rule -> Formula
-encodeGtSPO _ (V _, _) = bottom
-encodeGtSPO table rl@(F _ _, V _) = encodeSPOSub table rl
-encodeGtSPO table rl@(F f ss, F g ts) =
-  disj [
-    encodeSPOSub table rl,
-    conj [
-      encodeSPOArgs table rl,
-      disj [
-        encodeGtSq rl,
-        -- only strict precedence is considered for now
-        if f == g then conj [encodeGeqSq rl, encodeGtSPOLex table f ss ts] else bottom
-      ]
-    ]
-  ]
-
 -- s >=_spo t
 encodeGeqSPO :: Table -> Rule -> Formula
 encodeGeqSPO _ (s@(V _), t)
@@ -204,6 +187,23 @@ encodeGeqSPO table rl@(F f ss, F g ts) =
         encodeGtSq rl,
         -- only strict precedence is considered for now
         if f == g then conj [encodeGeqSq rl, encodeGeqSPOLex table f ss ts] else bottom
+      ]
+    ]
+  ]
+
+-- s >_spo t
+encodeGtSPO :: Table -> Rule -> Formula
+encodeGtSPO _ (V _, _) = bottom
+encodeGtSPO table rl@(F _ _, V _) = encodeSPOSub table rl
+encodeGtSPO table rl@(F f ss, F g ts) =
+  disj [
+    encodeSPOSub table rl,
+    conj [
+      encodeSPOArgs table rl,
+      disj [
+        encodeGtSq rl,
+        -- only strict precedence is considered for now
+        if f == g then conj [encodeGeqSq rl, encodeGtSPOLex table f ss ts] else bottom
       ]
     ]
   ]
