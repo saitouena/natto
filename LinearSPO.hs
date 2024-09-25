@@ -215,7 +215,7 @@ encodeSPOSub _ _ = error "encodeSPOSub"
 
 encodeSPOArgs :: Table -> Rule -> Formula
 encodeSPOArgs table (s, F g ts) =
- disj [ implies (varStatus g j) (varGtSPO table (s, t')) | (t', j) <- zip ts [1..] ]
+ conj [ implies (varStatus g j) (varGtSPO table (s, t')) | (t', j) <- zip ts [1..] ]
 encodeSPOArgs _ _ = error "encodeSPOArgs"
 
 encodeGtSPOLex :: Table -> String -> [Term] -> [Term] -> Formula

@@ -202,7 +202,7 @@ encodeWPOSub _ _ = error "encodeWPOSub"
 
 encodeWPOArgs :: Table -> Rule -> Formula
 encodeWPOArgs table (s, F g ts) =
- disj [ implies (varStatus g j) (varGtWPO table (s, t')) | (t', j) <- zip ts [1..] ]
+ conj [ implies (varStatus g j) (varGtWPO table (s, t')) | (t', j) <- zip ts [1..] ]
 encodeWPOArgs _ _ = error "encodeWPOArgs"
 
 encodeGtWPOLex :: Table -> String -> [Term] -> [Term] -> Formula
