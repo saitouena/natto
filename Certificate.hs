@@ -125,7 +125,8 @@ nonreachableCorewritePair sig (LinearWPO a p st) =
   unode "nonreachableCorewritePair"
     (unode "weightedPathOrder" [ precedenceStatus sig p st, linear_interpretation "naturals" sig a ])
 nonreachableCorewritePair _sig (MaxPlusWPO _a _p _st) = error "to be supported"
-nonreachableCorewritePair _sig (LinearSPO _a _p _st) = error "not supported in CeTA"
+nonreachableCorewritePair _sig (LinearSPONat _a _p _st) = error "not supported in CeTA"
+nonreachableCorewritePair _sig (LinearSPONegInt _a _p _st) = error "not supported in CeTA"
 
 nonreachabilityProof :: Signature -> Order -> Element
 nonreachabilityProof s order =

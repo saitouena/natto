@@ -1,4 +1,4 @@
-module LinearSPO where
+module LinearSPONegInt where
 
 -- SPO with linear polynomial on N
 -- no marking
@@ -31,21 +31,22 @@ functions ctrs q = union (Rule.functions q) (CTRS.functions ctrs)
 geqPol :: Polynomial -> Polynomial -> Bool
 geqPol v1 v2 = all p (union (P.variables v1) (P.variables v2))
   where
-    p x = P.coefficient x v1 >= P.coefficient x v2
+    p "" = P.coefficient "" v1 >= P.coefficient "" v2
+    p x  = P.coefficient x  v1 <= P.coefficient x  v2
  
 gtPol :: Polynomial -> Polynomial -> Bool
 gtPol v1 v2 = all p (union (P.variables v1) (P.variables v2))
   where
     p "" = P.coefficient "" v1 >  P.coefficient "" v2
-    p x  = P.coefficient x  v1 >= P.coefficient x  v2
+    p x  = P.coefficient x  v1 <= P.coefficient x  v2
 
 -- >=_A
 geqA :: Algebra -> Term -> Term -> Bool
-geqA a l r = LinearSPO.geqPol (interpret a l) (interpret a r)
+geqA a l r = LinearSPONegInt.geqPol (interpret a l) (interpret a r)
 
 -- >_A
 gtA :: Algebra -> Term -> Term -> Bool
-gtA a l r = LinearSPO.gtPol (interpret a l) (interpret a r)
+gtA a l r = LinearSPONegInt.gtPol (interpret a l) (interpret a r)
 
 -- underlying orders (\sqsupseteq, \sqsupset) resembling WPO
 geqSq :: Parameter -> Term -> Term -> Bool
@@ -134,20 +135,20 @@ coefficient x (V y)
   | x == y    = Val 1
   | otherwise = Val 0
 coefficient x (F f ts) =
-  SMT.plus [ times01 (varFi f i) (LinearSPO.coefficient x ti) | (i, ti) <- zip [1..] ts ]
+  SMT.plus [ times01 (varFi f i) (LinearSPONegInt.coefficient x ti) | (i, ti) <- zip [1..] ts ]
 
 -- s >=_A t
 encodeGeqA :: Rule -> Formula
 encodeGeqA rule@(l, r) =
   conj (SMT.geq (constantPart l) (constantPart r) :
-        [ SMT.geq (LinearSPO.coefficient x l) (LinearSPO.coefficient x r) 
+        [ SMT.geq (LinearSPONegInt.coefficient x r) (LinearSPONegInt.coefficient x l) 
         | x <- Rule.variables rule ])
 
 -- s >_A t
 encodeGtA :: Rule -> Formula
 encodeGtA rule@(l, r) =
   conj (SMT.gt (constantPart l) (constantPart r) :
-        [ SMT.geq (LinearSPO.coefficient x l) (LinearSPO.coefficient x r) 
+        [ SMT.geq (LinearSPONegInt.coefficient x r) (LinearSPONegInt.coefficient x l) 
         | x <- Rule.variables rule ])
 
 -- f >= g
@@ -245,7 +246,7 @@ encodeSPO :: CTRS -> [(Term, Term)] -> Formula
 encodeSPO ctrs qs =
   conj (disj [ varGtSPO table (t, s) | (s, t) <- qs ] :
         [ encodeGeqMSPO table rule | (_, rule) <- ctrs ] ++
-        [ SMT.geq (varF0 f) (Val 0) | (f, _) <- fs ] ++
+        [ SMT.geq (Val 0) (varF0 f) | (f, _) <- fs ] ++
         -- strict precedence 
         [ Distinct [ varPrec f | (f, _) <- fs ] ] ++
         [ implies (varGtSPO table rule) (encodeGtSPO table rule) | rule <- table ] ++
@@ -307,4 +308,4 @@ solve tool ctrs qs = do
       let param@(a, p, st) = decode ctrs qs model
       checkCTRS param ctrs
       q <- checkQuery param qs
-      return (Just (LinearSPO a p st, q))
+      return (Just (LinearSPONegInt a p st, q))

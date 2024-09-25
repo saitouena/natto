@@ -13,7 +13,8 @@ import Proof
 import Certificate
 import LinearWPO
 import MaxPlusWPO
-import LinearSPO
+import LinearSPONat
+import LinearSPONegInt
 
 data Command = Command
   { order :: String,
@@ -26,7 +27,7 @@ opt = Command
     ( long "order"
     <> short 'o'
     <> metavar "ORDER"
-    <> help "term ordering (options: poly-nat, poly-int, poly-negint, wpol, wpomp, spol)")
+    <> help "term ordering (options: poly-nat, poly-int, poly-negint, wpol, wpomp, spol-nat, spol-negint)")
   <*> strOption
     ( long "file"
     <> short 'f'
@@ -51,7 +52,8 @@ dispatch (Command o f c) =
     "poly-negint" -> inf (Main.polyNegInt tool) f c
     "wpol" -> inf (Main.wpol tool) f c
     "wpomp" -> inf (Main.wpomp tool) f c
-    "spol" -> inf (Main.spol tool) f c
+    "spol-nat" -> inf (Main.spolNat tool) f c
+    "spol-negint" -> inf (Main.spolNegInt tool) f c
     _ -> error ("order " ++ o ++ " is not supported")
   where tool = "z3"
 
@@ -116,9 +118,16 @@ wpomp tool ctrs qs = do
     Just p -> return (Just p)
     Nothing -> return Nothing
 
-spol :: String -> CTRS -> [(Term, Term)] -> IO (Maybe Proof)
-spol tool ctrs qs = do
-  m <- LinearSPO.solve tool ctrs qs
+spolNat :: String -> CTRS -> [(Term, Term)] -> IO (Maybe Proof)
+spolNat tool ctrs qs = do
+  m <- LinearSPONat.solve tool ctrs qs
+  case m of
+    Just p -> return (Just p)
+    Nothing -> return Nothing
+
+spolNegInt :: String -> CTRS -> [(Term, Term)] -> IO (Maybe Proof)
+spolNegInt tool ctrs qs = do
+  m <- LinearSPONegInt.solve tool ctrs qs
   case m of
     Just p -> return (Just p)
     Nothing -> return Nothing
