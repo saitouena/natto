@@ -178,7 +178,7 @@ encodeWPOSub _ _ = error "encodeWPOSub"
 
 encodeWPOArgs :: Table -> Rule -> Formula
 encodeWPOArgs table (s, F g ts) =
- disj [ implies (varStatus g j) (varGtWPO table (s, t')) | (t', j) <- zip ts [1..] ]
+ conj [ implies (varStatus g j) (varGtWPO table (s, t')) | (t', j) <- zip ts [1..] ]
 encodeWPOArgs _ _ = error "encodeWPOArgs"
 
 encodeGtWPOLex :: Table -> String -> [Term] -> [Term] -> Formula
@@ -198,7 +198,7 @@ encodeGeqWPOLex' :: Table -> String -> Int -> [Term] -> [Term] -> Formula
 encodeGeqWPOLex' _ _ _ [] [] = top
 encodeGeqWPOLex' tbl f i (s : ss) (t : ts) =
   disj [ conj [ varStatus f i, varGtWPO tbl (s, t) ],
-         conj [ implies (varStatus f i) (varGeqWPO tbl (s, t)), encodeGtWPOLex' tbl f (i+1) ss ts ] ]
+         conj [ implies (varStatus f i) (varGeqWPO tbl (s, t)), encodeGeqWPOLex' tbl f (i+1) ss ts ] ]
 encodeGeqWPOLex' _ _ _ _ _ = error "length of terms must be the same"
 
 encodeWPO :: CTRS -> [(Term, Term)] -> Formula
