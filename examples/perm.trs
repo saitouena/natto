@@ -1,0 +1,16 @@
+(PROBLEM INFEASIBILITY)
+(COMMENT )
+(VAR Y YS X XS)
+(RULES 
+  nth(0,cons(Y,YS)) -> Y
+  nth(s(X),cons(Y,YS)) -> nth(X,YS)
+  perm(nil,YS) -> nil
+  perm(cons(X,XS),YS) -> cons(nth(X,YS),perm(XS,YS))
+  from(X) -> cons(X,from(s(X)))
+)
+(VAR Y X)
+(CONDITION Y == cons(X,Y))
+(COMMENT 
+ doi:10.1007/BFb0033841
+ Example 3.2
+)
