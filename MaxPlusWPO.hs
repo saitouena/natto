@@ -72,8 +72,8 @@ gtWPOLex param (s : ss) (t : ts) =
 
 type Table = [(Term,Term)]
 
--- f(x_1, x_2)
--- max { a_0_f, b_1 x_1 + a_1, b_2 x_2 + a_2 }
+-- example:
+-- f_A(x_1, x_2) = max { a_0_f, b_1_f x_1 + a_1_f, b_2_f x_2 + a_2_f }
 
 varF0 :: String -> Exp
 varF0 f = Var ("a_0_" ++ f) 
@@ -218,6 +218,15 @@ encodeWPO ctrs qs =
     table = nub ([ (s, t) | (l, r) <- (ctrs2trs ctrs), s <- subterms l, t <- subterms r ] ++ 
                  [ (s, t) | (l, r) <- qs, s <- subterms r, t <- subterms l ])
 
+encodeLPO :: CTRS -> [(Term, Term)] -> Formula
+encodeLPO ctrs qs =
+  conj (encodeWPO ctrs qs : 
+        [ SMT.eq (varFi f i) (Val 0) | (f, n) <- fs, i <- [1..n] ] ++
+        [ varF'i f i | (f, n) <- fs, i <- [1..n] ] ++
+        [ SMT.eq (varF0 f) (Val 0) | (f, _) <- fs ])
+  where 
+    fs = union (CTRS.signatureOf ctrs) (TRS.signatureOf qs)
+
 -- Decoding functions
 
 decodeInterpretation :: String -> Int -> Model -> MP.Interpretation
@@ -267,6 +276,18 @@ solve ::
   String -> CTRS -> [(Term, Term)] -> IO (Maybe Proof)
 solve tool ctrs qs = do
   result <- sat tool (encodeWPO ctrs qs)
+  case result of
+    Nothing    -> return Nothing
+    Just model -> do
+      let param@(a, p, st) = decode ctrs qs model
+      checkCTRS param ctrs
+      q <- checkQuery param qs
+      return (Just (MaxPlusWPO a p st, q))
+
+solve_lpo ::
+  String -> CTRS -> [(Term, Term)] -> IO (Maybe Proof)
+solve_lpo tool ctrs qs = do
+  result <- sat tool (encodeLPO ctrs qs)
   case result of
     Nothing    -> return Nothing
     Just model -> do
