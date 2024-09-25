@@ -292,7 +292,7 @@ checkCTRS :: Parameter -> CTRS -> IO ()
 checkCTRS p ctrs = mapM_ (checkCRule p) ctrs
 
 checkQuery :: Parameter -> [(Term, Term)] -> IO (Term, Term)
-checkQuery p [] = error ("checkQuery: no query is not oriented.\n" ++ showParameter p ++ "\n")
+checkQuery p [] = error ("checkQuery: no query is oriented.\n" ++ showParameter p ++ "\n")
 checkQuery p ((s, t) : qs) =  
   if gtSPO p t s
     then return (s, t)
