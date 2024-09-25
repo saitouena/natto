@@ -89,3 +89,7 @@ substitute (F f ts) sigma      = F f [ substitute t sigma | t <- ts ]
 -- Dom(sigma)
 domain :: Subst -> [String]
 domain sigma = nub [ x | (x, _) <- sigma ]
+
+sharp :: Term -> Term
+sharp (V _) = error "cannot sharp variables"
+sharp (F f ts) = F (f ++ "#") ts

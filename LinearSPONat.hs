@@ -50,12 +50,12 @@ gtA a l r = LinearSPONat.gtPol (interpret a l) (interpret a r)
 -- underlying orders (\sqsupseteq, \sqsupset) resembling WPO
 geqSq :: Parameter -> Term -> Term -> Bool
 geqSq (a, pr, _) s@(F _ _) t@(F _ _) =
-  gtA a s t || (geqA a s t && geqPrec pr s t)
+  gtA a (sharp s) (sharp t) || (geqA a (sharp s) (sharp t) && geqPrec pr s t)
 geqSq _ s t = s == t
 
 gtSq :: Parameter -> Term -> Term -> Bool
 gtSq (a, pr, _) s@(F _ _) t@(F _ _) =
-  gtA a s t || (geqA a s t && gtPrec pr s t)
+  gtA a (sharp s) (sharp t) || (geqA a (sharp s) (sharp t) && gtPrec pr s t)
 gtSq _ _ _ = False
 
 geqSPO :: Parameter -> Term -> Term -> Bool
@@ -162,14 +162,14 @@ encodeGtPrec _ = error "encodeGtPrec"
 
 encodeGeqSq :: Rule -> Formula
 encodeGeqSq (s@(F _ _), t@(F _ _)) =
-  disj [ encodeGtA (s, t), conj [ encodeGeqA (s, t), encodeGeqPrec (s, t) ] ]
+  disj [ encodeGtA (sharp s, sharp t), conj [ encodeGeqA (sharp s, sharp t), encodeGeqPrec (s, t) ] ]
 encodeGeqSq (s, t)
   | s == t = top
   | otherwise = bottom
 
 encodeGtSq :: Rule -> Formula
 encodeGtSq (s@(F _ _), t@(F _ _)) =
-  disj [ encodeGtA (s, t), conj [ encodeGeqA (s, t), encodeGtPrec (s, t) ] ]
+  disj [ encodeGtA (sharp s, sharp t), conj [ encodeGeqA (sharp s, sharp t), encodeGtPrec (s, t) ] ]
 encodeGtSq _ = bottom
 
 -- s >=_spo t
@@ -246,6 +246,7 @@ encodeSPO ctrs qs =
   conj (disj [ varGtSPO table (t, s) | (s, t) <- qs ] :
         [ encodeGeqMSPO table rule | (_, rule) <- ctrs ] ++
         [ SMT.geq (varF0 f) (Val 0) | (f, _) <- fs ] ++
+        [ SMT.geq (varF0 (f ++ "#")) (Val 0) | (f, _) <- fs ] ++
         -- strict precedence 
         [ Distinct [ varPrec f | (f, _) <- fs ] ] ++
         [ implies (varGtSPO table rule) (encodeGtSPO table rule) | rule <- table ] ++
@@ -277,10 +278,12 @@ decodeStatus sig model =
 
 decode :: CTRS -> [(Term, Term)] -> Model -> Parameter
 decode ctrs qs model =
-  (decodeAlgebra sig model,
+  (decodeAlgebra (sig ++ sharped) model,
    decodePrecedence sig model,
    decodeStatus sig model)
-  where sig =  union (CTRS.signatureOf ctrs) (TRS.signatureOf qs)
+  where
+    sig =  union (CTRS.signatureOf ctrs) (TRS.signatureOf qs)
+    sharped = [ (f ++ "#", n) | (f, n) <- sig ]
 
 checkCRule :: Parameter -> CRule -> IO ()
 checkCRule p rule@(_cs, (l, r)) = 
