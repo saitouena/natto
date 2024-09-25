@@ -29,5 +29,6 @@ executable inf-tool
     MaxPlus
     SymbolicMaxPlus
     SymbolicPolynomial
+    LinearSPO
   default-language: GHC2021
   ghc-options:      -Wall

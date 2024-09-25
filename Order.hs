@@ -10,6 +10,7 @@ data Order = PolyNat P.Algebra
            | PolyNegInt P.Algebra
            | LinearWPO P.Algebra Precedence Status
            | MaxPlusWPO MP.Algebra Precedence Status
+           | LinearSPO P.Algebra Precedence Status
 
 instance Show Order where
   show (PolyNat a) =
@@ -36,6 +37,14 @@ instance Show Order where
     "weighted path orer with max/plus on natural numbers:\n" ++
     "\n" ++
     MP.showAlgebra a ++
+    "\n" ++
+    showPrecedence p ++
+    "\n" ++
+    showStatus st
+  show (LinearSPO a p st) =
+    "semantic path orer with linear polynomial on natural numbers:\n" ++
+    "\n" ++
+    P.showAlgebra a ++
     "\n" ++
     showPrecedence p ++
     "\n" ++
