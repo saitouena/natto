@@ -1,6 +1,7 @@
 dist-newstyle/
 .vscode
 inf-tool
+inf-tool-static
 install.sh
 *.hi
 *.o

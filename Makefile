@@ -12,3 +12,6 @@ clean:
 
 archive:
 	git archive --format=tar --prefix=$(TOOL)/ HEAD | gzip > $(TOOL)-$(VERSION).tgz
+
+static:
+	docker build --output type=local,dest=. -t inf-tool-static .
