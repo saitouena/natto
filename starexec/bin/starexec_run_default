@@ -1,0 +1,3 @@
+#!/bin/bash
+
+PATH=.:$PATH ./natto -o default -c -f $1 
