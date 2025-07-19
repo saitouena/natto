@@ -1,0 +1,57 @@
+\documentclass[a4paper]{easychair}
+
+\usepackage{amsmath,amssymb,xspace, centernot}
+\usepackage{xcolor}
+
+\newcommand{\Moca}{\textsf{Moca}\xspace}
+\newcommand\bcbr[1]{\left\{ #1 \right\}} 
+\newcommand\ceta{\textsf{C\kern-0.15exe\kern-0.45exT\kern-0.45exA}\xspace}
+
+\newcommand{\mcl}{\mathcal}
+\newcommand{\mE}{\mcl E}
+
+\newcommand{\m}[1]{\mathsf{#1}}
+\newcommand{\RR}{\mathcal{R}}
+\newcommand{\EE}{\mathcal{E}}
+\newcommand{\nf}[1]{#1{\downarrow}}
+\newcommand{\eg}{{e.g.}}
+
+\newcommand{\TS}[1]{\textcolor{red}{#1}}
+
+\pagestyle{empty}
+
+\begin{document}
+
+\title{Natto: a small infeasibility prover based on term orders}
+
+\titlerunning{inf-tool}
+\author{Teppei Saito}
+\institute{JAIST, Japan}
+\maketitle
+
+Natto is a prototype tool for infeasibility analysis, primarily developed to
+assess the impact of formalizing order-based infeasibility methods~\cite{KSTY25}
+in the context of certification. It implements a subset of the infeasibility
+techniques used in the Nagoya Termination Tool~\cite{YKS14,Yam22}, specifically
+polynomial interpretations over the positive and negative integers, as well as
+the weighted path order. The generated proofs are verifiable by \ceta.
+
+\begin{thebibliography}{10}
+\bibitem{KSTY25}
+D.~Kim, T.~Saito, R.~Thiemann, and A.~Yamada.
+\newblock An Isabelle formalization of co-rewrite pairs for non-reachability in term rewriting.
+\newblock In {\em Proc.\ 14th CPP}, pages 272--282, 2025.
+
+\bibitem{YKS14}
+A.~Yamada, K.~Kusakari, and T.~Sakabe.
+\newblock Nagoya Termination Tool.
+\newblock In {\em Proc.\ RTA-TLCA 2014}, LNCS 8560, pages 466--475, 2014.
+
+\bibitem{Yam22}
+A.~Yamada.
+\newblock Term orderings for non-reachability of (conditional) rewriting.
+\newblock In {\em Proc.\ 11th IJCAR}, LNAI 13385, pages 248--267, 2022.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,147 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+
+\mode<handout>
+{
+\usepackage{pgfpages}
+\pgfpagesuselayout{4 on 1}[a4paper,landscape]
+}
+
+\usefonttheme{professionalfonts}
+
+\usepackage[english]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,bbding,pifont}
+\usepackage{xspace}
+\usepackage{transparent}
+\usepackage{amsmath,amssymb,alltt,ifthen}
+\usepackage[latin1]{inputenc}
+\usepackage[english]{babel}
+\usepackage{stmaryrd}
+\usepackage{semantic}
+\usepackage{tikz}
+\usetikzlibrary{arrows,positioning,decorations}
+\usepackage{graphicx}
+\usepackage{mathtools} %xleftrightarrow
+\usepackage{extarrows} %xlongleftrightarrow
+\usepackage{alltt}
+\usepackage{svg}
+\usepackage{caption}
+\captionsetup[figure]{labelformat=empty}% redefines the caption setup of the figures environment in the beamer class.
+
+% for highlighting texts (background)
+\newcommand<>\hl[2]{%
+  \alt#3{\makebox[\dimexpr\width-2\fboxsep]{\smash{\colorbox{#1}{$#2$}}}}{#2}%
+}
+
+% color scheme
+\definecolor{green}{rgb}{0.0,0.5,0.0}
+\definecolor{blue}{rgb}{0.0,0.0,0.7}
+\definecolor{red}{rgb}{0.8,0.0,0.0}
+\definecolor{lightred}{rgb}{1.0,0.97,0.97}
+\definecolor{lightblue}{rgb}{0.95,0.95,1.0}
+\definecolor{darkblue}{rgb}{0.3,0.3,0.5}
+\definecolor{darkred}{rgb}{0.6,0.0,0.0}
+\definecolor{darkorange}{rgb}{0.6,0.2,0.1}
+\definecolor{darkgreen}{rgb}{0,0.3,0}
+%
+\newcommand<>{\caution}[1]{\textcolor#2{magenta}{#1}}
+\newcommand<>{\cautionblue}[1]{\textcolor#2{blue}{#1}}
+\newcommand<>{\strong}[1]{\textcolor#2{blue}{#1}}
+\newcommand<>{\STRONG}[1]{\textcolor#2{blue}{\bfseries #1}}
+\newcommand<>{\CAUTION}[1]{\textcolor#2{magenta}{\bfseries #1}}
+\newcommand<>{\ALERT}[1]{\alert#2{\bfseries #1}}
+\newcommand{\IMAGE}[2]{\pgfdeclareimage[#1]{#2}{#2}\pgfuseimage{#2}}
+
+\setbeamerfont{title}{series=\bfseries,size=\Large}
+\setbeamercolor{title}{fg=red}
+\setbeamerfont{subtitle}{series=\bfseries,size=\LARGE}
+\setbeamercolor{subtitle}{fg=red}
+\setbeamerfont{author}{series=\bfseries,size=\large}
+\setbeamercolor{author}{fg=blue}
+\setbeamerfont{institute}{series=\bfseries,size=\large}
+\setbeamercolor{institute}{fg=green}
+
+\setbeamertemplate{blocks}[rounded]
+\setbeamerfont{block title}{series=\bfseries,family=\sffamily,size=\small\strut}
+\setbeamercolor{block title}{bg=darkblue,fg=white}
+\setbeamercolor{block body}{bg=lightblue}
+%\setbeamercolor{block title}{bg=white,fg=darkblue}
+%\setbeamercolor{block body}{bg=white}
+\setbeamercolor{block title alerted}{bg=darkred,fg=white}
+\setbeamercolor{block body alerted}{bg=lightred}
+\setbeamercolor{structure}{fg=darkred}
+% no fading effect
+\makeatletter
+\pgfdeclareverticalshading[lower.bg,upper.bg]{bmb@transition}{200cm}{%
+  color(0pt)=(lower.bg); color(4pt)=(lower.bg); color(4pt)=(upper.bg)}
+\makeatother
+
+% frametitle
+\useframetitletemplate{
+\begin{centering}
+\centerline{\large\bfseries\color{darkblue}\insertframetitle}
+\end{centering}
+}
+
+% footer  (title  page/pages)
+\setbeamertemplate{navigation symbols}{}
+\useheadtemplate{\vbox{\vskip8pt}}
+\usefoottemplate{\vbox{\vskip2pt\inserttitle\hfil\insertframenumber/\inserttotalframenumber\vskip5pt}}
+
+
+% enumerate/itemize environment
+\newcommand*\tikzboxed[1]{\tikz[baseline=(c.base)]{%
+\node[thick,shape=rectangle,draw,inner sep=2pt] (c) {#1};}}
+\setbeamertemplate{items}[square]
+\setbeamertemplate{enumerate item}{\tikzboxed{\footnotesize\insertenumlabel}}
+\setlength{\itemsep}{1ex}
+
+% colored underline, with Beamer overlay support
+% usage: \cul{x} or \cul[blue]{x} or \cul<2->{x} or \cul<2->[blue]{x}
+\newcommand<>{\cul}[2][red]{
+\fontdimen8\textfont3=0.75pt%
+\alt#3%
+{\color{#1}\underline{{\color{black}#2}}\color{black}}%
+{\transparent{0.0}\underline{{\transparent{1.0}#2}}\transparent{1.0}}%
+}
+
+\newcommand{\seq}[2][n]{{#2_1},\dots,{#2_{#1}}}
+
+\newcommand{\m}[1]{\text{#1}}
+\renewcommand{\AA}{\mathcal{A}}
+\newcommand{\BB}{\mathcal{B}}
+\newcommand{\CC}{\mathcal{C}}
+\newcommand{\EE}{\mathcal{E}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\FF}{\mathcal{F}}
+\newcommand{\RR}{\mathcal{R}}
+\newcommand{\TT}{\mathcal{T}}
+\newcommand{\VV}{\mathcal{V}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\NF}[1]{\text{NF}(#1)}
+\newcommand{\lpo}{\text{lpo}}
+\newcommand\ceta{\textsf{C\kern-0.15exe\kern-0.45exT\kern-0.45exA}\xspace}
+
+\renewcommand{\arraystretch}{1.5}
+
+\author{Teppei Saito}
+
+\begin{document}
+
+\title{Natto}
+\date{CoCo 2025}
+\institute{JAIST}
+
+\begin{frame}
+\maketitle
+\begin{quote}
+\end{quote}
+\end{frame}
+
+\begin{frame}{Natto}
+Natto is small infeasibility tool based on term orders
+\vfill
+implements \alert{certifiable} subsets of NaTT's techniques (see Kim et al., 2025)
+\end{frame}
+
+\end{document}
