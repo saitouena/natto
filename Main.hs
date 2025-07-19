@@ -43,7 +43,7 @@ main :: IO ()
 main = dispatch =<< execParser opts
   where
     opts = info (opt <**> helper)
-      ( fullDesc <> header "inf-tool - a tool for infeasibility" )
+      ( fullDesc <> header "natto - a tool for infeasibility" )
 
 dispatch :: Command -> IO ()
 dispatch (Command o f c) =

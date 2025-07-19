@@ -1,5 +1,7 @@
 dist-newstyle/
 .vscode
+natto
+natto-static
 inf-tool
 inf-tool-static
 install.sh

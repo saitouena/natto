@@ -17,7 +17,7 @@ RUN cabal update
 
 WORKDIR /app
 
-COPY inf-tool.cabal .
+COPY natto.cabal .
 
 RUN cabal build --only-dependencies
 
@@ -27,4 +27,4 @@ RUN cabal build --enable-executable-static \
     --ghc-options="-optl-static -optl-pthread -optl-lm -optl-ldl -optl-lrt -optl-lgmp -optl-lffi"
 
 FROM scratch
-COPY --from=0 /app/dist-newstyle/build/x86_64-linux/ghc-*/inf-tool-*/x/inf-tool/build/inf-tool/inf-tool /inf-tool-static
+COPY --from=0 /app/dist-newstyle/build/x86_64-linux/ghc-*/natto-*/x/natto/build/natto/natto /natto-static

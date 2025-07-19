@@ -1,4 +1,4 @@
-TOOL=inf-tool
+TOOL=natto
 # upcoming version
 VERSION=0.1
 
@@ -14,4 +14,4 @@ archive:
 	git archive --format=tar --prefix=$(TOOL)/ HEAD | gzip > $(TOOL)-$(VERSION).tgz
 
 static:
-	docker build --output type=local,dest=. -t inf-tool-static .
+	docker build --output type=local,dest=. -t natto-static .
