@@ -27,7 +27,8 @@ opt = Command
     ( long "order"
     <> short 'o'
     <> metavar "ORDER"
-    <> help "term ordering (options: poly-nat, poly-int, poly-negint, wpol, wpomp, lpo, spol-nat, spol-negint)")
+    <> value "default"
+    <> help "term ordering (options: default, poly-nat, poly-int, poly-negint, wpol, wpomp, lpo, spol-nat, spol-negint)")
   <*> strOption
     ( long "file"
     <> short 'f'
@@ -47,29 +48,28 @@ main = dispatch =<< execParser opts
 dispatch :: Command -> IO ()
 dispatch (Command o f c) =
   case o of
-    "poly-nat" -> inf (Main.polyNat tool) f c
-    "poly-int" -> inf (Main.polyInt tool) f c
-    "poly-negint" -> inf (Main.polyNegInt tool) f c
-    "wpol" -> inf (Main.wpol tool) f c
-    "wpomp" -> inf (Main.wpomp tool) f c
-    "lpo" -> inf (Main.lpo tool) f c
-    "spol-nat" -> inf (Main.spolNat tool) f c
-    "spol-negint" -> inf (Main.spolNegInt tool) f c
+    "poly-nat" -> inf [Main.polyNat tool] f c
+    "poly-int" -> inf [Main.polyInt tool] f c
+    "poly-negint" -> inf [Main.polyNegInt tool] f c
+    "wpol" -> inf [Main.wpol tool] f c
+    "wpomp" -> inf [Main.wpomp tool] f c
+    "lpo" -> inf [Main.lpo tool] f c
+    "spol-nat" -> inf [Main.spolNat tool] f c
+    "spol-negint" -> inf [Main.spolNegInt tool] f c
+    "default" -> inf [Main.polyNat tool, Main.polyNegInt tool, Main.wpol tool] f c -- methods in CPP25
     _ -> error ("order " ++ o ++ " is not supported")
   where tool = "z3"
 
-inf :: (CTRS -> [(Term, Term)] -> IO (Maybe Proof)) -> String -> Bool -> IO ()
-inf method filename c = do
+type Method = CTRS -> [(Term, Term)] -> IO (Maybe Proof)
+
+inf :: [CTRS -> [(Term, Term)] -> IO (Maybe Proof)] -> String -> Bool -> IO ()
+inf methods filename c = do
   errorOrTRS <- readARI filename
   case errorOrTRS of
     Left e    -> error (show e)
     Right i -> do
       case i of
-        Oriented (ctrs, qs) -> do
-          result <- method ctrs qs
-          case result of
-            Nothing -> putStrLn "MAYBE"
-            Just p -> report i p
+        Oriented (ctrs, qs) -> loop (ctrs, qs) methods
         _ -> do
               putStrLn "MAYBE"
               putStrLn "only oriented (C)TRSs are supported."
@@ -82,7 +82,13 @@ inf method filename c = do
         else do 
           putStrLn "YES"
           putStrLn ""
-          putStr   (showProof pr)
+          putStrLn (showProof pr)
+    loop _ [] = putStrLn "MAYBE"
+    loop (ctrs, qs) (m : ms) = do
+      result <- m ctrs qs
+      case result of
+        Nothing -> loop (ctrs, qs) ms
+        Just p -> report (Oriented (ctrs, qs)) p    
 
 polyInt :: String -> CTRS -> [(Term, Term)] -> IO (Maybe Proof)
 polyInt tool ctrs qs = do
