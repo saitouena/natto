@@ -16,21 +16,9 @@ executable natto
     TRS
     Term
     PolyNat
-    PolyInt
-    PolyNegInt 
-    Order
     CRule
     CTRS
-    Proof
-    Certificate
     Status
-    LinearWPO
-    MaxPlusWPO
-    MaxPlus
-    SymbolicMaxPlus
-    SymbolicPolynomial
-    LinearSPONat
-    LinearSPONegInt
     RewriteTriple
     RewritePair
     Algebra

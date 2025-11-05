@@ -4,14 +4,9 @@ import Data.List
 
 import Term
 import Rule
-import CTRS
 import SMT
 import Polynomial as P
 import INF
-
--- TODO: move to CTRS?
-functions :: CTRS -> (Term, Term) -> [String]
-functions ctrs q = union (Rule.functions q) (CTRS.functions ctrs)
 
 geq :: Polynomial -> Polynomial -> Bool
 geq v1 v2 = all p (union (P.variables v1) (P.variables v2))

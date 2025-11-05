@@ -1,5 +1,8 @@
 module RewritePair where
 
+import Data.List
+
+import CTRS
 import Term
 import Rule
 import INF
@@ -7,6 +10,9 @@ import SMT
 import qualified Algebra as A
 
 data RewritePair = Algebra A.Algebra
+
+instance Show RewritePair where
+  show (Algebra a) = "rewrite pair based on algebra.\n\n" ++ show a
 
 data Encoder = Encoder {
   _side_condition :: INFProblem -> Signature -> Formula, 
@@ -24,3 +30,24 @@ from_algebra_encoder e = Encoder {
 }
   where 
     d m s = Algebra (A._decode e m s)
+
+solve :: INFProblem -> Encoder -> IO (Maybe RewritePair)
+solve p@(Oriented (ctrs, [q@(s, t)])) e = do
+  out <- sat "z3" f
+  case out of
+    Just model -> return (Just (_decode e model sig))
+    Nothing -> return Nothing
+  where
+    f = conj [
+        _side_condition e p sig, 
+        _gt e (t, s),
+        conj [
+          disj (_geq e rl : [ _gt e (v, u) | (u, v) <- phi ])
+          | (phi, rl) <- ctrs 
+        ]
+      ]
+    sig = union (Rule.signatureOf q) (CTRS.signatureOf ctrs)
+solve (Oriented (_, _)) _ = error "assumes exactly one query (try tupling)"
+solve (Join _) _ = error "join CTRS is not supported"
+solve (SemiEquational _) _ = error "semi-equational CTRS is not supported"
+ 

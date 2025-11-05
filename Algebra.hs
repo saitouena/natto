@@ -10,6 +10,12 @@ import qualified PolyNat
 data Algebra = PolyNat P.Algebra
 data Class = PN
 
+instance Show Algebra where
+  show (PolyNat a) = 
+    "linear polynomial interpretations on natural numbers:\n" ++
+    "\n" ++
+    P.showAlgebra a
+
 data Encoder =  Encoder {
   _side_condition :: INFProblem -> Signature -> Formula,
   _geq :: Rule -> Formula, -- ⩾_A
@@ -17,6 +23,7 @@ data Encoder =  Encoder {
   _weakly_simple :: (String, Int) -> Int -> Formula, -- weak simplicity of ⩾_A, for GWPO, 0-indexed
   _decode :: Model -> Signature -> Algebra
 }
+
 
 encoder :: Int -> Class -> Encoder
 encoder k PN = Encoder {
