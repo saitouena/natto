@@ -3,19 +3,19 @@ module RewriteTriple where
 import Term
 import Rule
 import INF
-import SMT
+import qualified SMT
 import qualified Algebra as A
 
 -- (⩾, ⊒, ⊐)
 data RewriteTriple = Algebra A.Algebra
 
 data Encoder = Encoder {
-  _side_condition :: INFProblem -> Signature -> Formula, -- first TRS to be strictly oriented, second weakly
-  _geq' :: Rule -> Formula, -- ⩾
-  _geq :: Rule -> Formula, -- ⊒
-  _gt :: Rule -> Formula, -- ⊐
-  _weakly_simple :: (String, Int) -> Int -> Formula, -- weak simplicity of ⊒, for GWPO, 0-indexed
-  _decode :: Model -> Signature -> RewriteTriple
+  _side_condition :: INFProblem -> Signature -> SMT.Formula, -- first TRS to be strictly oriented, second weakly
+  _geq' :: Rule -> SMT.Formula, -- ⩾
+  _geq :: Rule -> SMT.Formula, -- ⊒
+  _gt :: Rule -> SMT.Formula, -- ⊐
+  _weakly_simple :: (String, Int) -> Int -> SMT.Formula, -- weak simplicity of ⊒, for GWPO, 0-indexed
+  _decode :: SMT.Model -> Signature -> RewriteTriple
 }
 
 from_algebra :: A.Encoder -> Encoder
@@ -42,7 +42,7 @@ from_algebra' e = Encoder {
 }
   where 
     d m s = Algebra (A._decode e m (sigext s))
-    bot _ _ = bottom
+    bot _ _ = SMT.bottom
     sigext sig = sig ++ [ (f ++ "#", n) | (f, n) <- sig ]
     side p sig = A._side_condition e p (sigext sig)
     geq (s@(F _ _), t@(F _ _)) = A._geq e (sharp s, sharp t)
