@@ -41,14 +41,14 @@ constantPart :: Int -> Term -> Exp
 constantPart _ (V _)    = Val 0
 constantPart k (F f ts) =
   SMT.plus (varF0 k f : [ times01 (varFi k f i) (constantPart k ti)
-                      | (i,ti) <- zip [1..] ts ])
+                        | (i,ti) <- zip [0..] ts ])
 
 coefficient :: Int -> String -> Term -> Exp
 coefficient _ x (V y)
   | x == y    = Val 1
   | otherwise = Val 0
 coefficient k x (F f ts) =
-  SMT.plus [ times01 (varFi k f i) (PolyNat.coefficient k x ti) | (i, ti) <- zip [1..] ts ]
+  SMT.plus [ times01 (varFi k f i) (PolyNat.coefficient k x ti) | (i, ti) <- zip [0..] ts ]
 
 -- s >=_A t
 encodeGeqA :: Int -> Rule -> Formula

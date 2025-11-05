@@ -29,7 +29,7 @@ encoder :: Int -> Class -> Encoder
 encoder k PN = Encoder {
   _side_condition = PolyNat.side_condition k,
   _geq = PolyNat.encodeGeqA k,
-  _gt = PolyNat.encodeGeqA k,
+  _gt = PolyNat.encodeGtA k,
   _weakly_simple = PolyNat.weakly_simple k,
   _decode = d
 }
