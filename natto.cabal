@@ -31,5 +31,7 @@ executable natto
     SymbolicPolynomial
     LinearSPONat
     LinearSPONegInt
+    RewriteTriple
+    RewritePair
   default-language: GHC2021
   ghc-options:      -Wall
