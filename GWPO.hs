@@ -137,7 +137,7 @@ gt' k rp1 rp2 rl =
 
 -- >=_mgwpo
 geq :: Int -> RT.Encoder -> [RT.Encoder] -> Rule -> Formula
-geq k rp1 rp2 rl = conj (geq' k rp1 rp2 rl : RT._geq' rp1 rl : [ RT._geq' rp rl | rp <- rp2 ])
+geq k rp1 rp2 rl = conj (varGeq' k rl : RT._geq' rp1 rl : [ RT._geq' rp rl | rp <- rp2 ])
 
 side_condition :: Int -> RT.Encoder -> [RT.Encoder] -> INF.INFProblem -> Signature -> Formula
 side_condition rp_id rp1 rp2 p@(INF.Oriented (ctrs, qs)) sig = conj $
@@ -150,7 +150,10 @@ side_condition rp_id rp1 rp2 p@(INF.Oriented (ctrs, qs)) sig = conj $
   [ implies (varLexGt rp_id rl i j) (lexGt' rp_id rl i j) | rl@(F _ ss, F _ ts) <- possible, i <- [0..(length ss)], j <- [0..(length ts)] ]
   where
     collapse (cs, rl) = rl : cs
-    possible = nub [ (s', t') | (lhs, rhs) <- qs ++ (concatMap collapse ctrs), s' <- subterms lhs, t' <- subterms rhs ]
+    qs' = [ (t, s) | (s, t) <- qs ] -- flip
+    possible = nub [ (s', t') | (lhs, rhs) <- qs' ++ (concatMap collapse ctrs),
+                                s' <- subterms lhs,
+                                t' <- subterms rhs ]
 side_condition _ _ _ _ _ = error "assumes oriented CTRS"
 
 type Parameter = (RT.RewriteTriple, [RT.RewriteTriple], Status.Status)
