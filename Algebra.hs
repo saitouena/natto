@@ -5,14 +5,19 @@ import Rule
 import INF
 import SMT
 import qualified Polynomial as P
-import qualified PolyNat
+import qualified PolynomialEncoding as PE
 
 data Algebra = PolyNat P.Algebra
-data Class = PN
+             | PolyNeg P.Algebra
+data Class = PNat | PNeg
 
 instance Show Algebra where
   show (PolyNat a) = 
     "linear polynomial interpretations on natural numbers:\n" ++
+    "\n" ++
+    P.showAlgebra a
+  show (PolyNeg a) = 
+    "linear polynomial interpretations on integers below 0:\n" ++
     "\n" ++
     P.showAlgebra a
 
@@ -26,12 +31,21 @@ data Encoder =  Encoder {
 
 
 encoder :: Int -> Class -> Encoder
-encoder k PN = Encoder {
-  _side_condition = PolyNat.side_condition k,
-  _geq = PolyNat.encodeGeqA k,
-  _gt = PolyNat.encodeGtA k,
-  _weakly_simple = PolyNat.weakly_simple k,
+encoder k PNat = Encoder {
+  _side_condition = PE.side_condition k,
+  _geq = PE.encodeGeqA k,
+  _gt = PE.encodeGtA k,
+  _weakly_simple = PE.weakly_simple k,
   _decode = d
 }
   where
-    d m s = PolyNat (PolyNat.decode k m s)
+    d m s = PolyNat (PE.decode k m s)
+encoder k PNeg = Encoder {
+  _side_condition = PE.side_condition_negint k,
+  _geq = PE.encodeGeqA_negint k,
+  _gt = PE.encodeGtA_negint k,
+  _weakly_simple = PE.weakly_simple_negint k,
+  _decode = d
+}
+  where
+    d m s = PolyNeg (PE.decode k m s)

@@ -37,7 +37,8 @@ main = dispatch =<< execParser opts
       ( fullDesc <> header "natto - a tool for infeasibility" )
 
 rewritePair :: String -> RewritePair.Encoder
-rewritePair "P+" = RewritePair.from_algebra_encoder (Algebra.encoder 1 Algebra.PN)
+rewritePair "P+" = RewritePair.from_algebra_encoder (Algebra.encoder 1 Algebra.PNat)
+rewritePair "P-" = RewritePair.from_algebra_encoder (Algebra.encoder 1 Algebra.PNeg)
 rewritePair s = error ("rewritePair: " ++ s ++ " is not supported.") 
 
 dispatch :: Command -> IO ()

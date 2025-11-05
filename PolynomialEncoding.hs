@@ -1,31 +1,10 @@
-module PolyNat where
-
-import Data.List
+module PolynomialEncoding where
 
 import Term
 import Rule
 import SMT
-import Polynomial as P
+import qualified Polynomial as P
 import INF
-
-geq :: Polynomial -> Polynomial -> Bool
-geq v1 v2 = all p (union (P.variables v1) (P.variables v2))
-  where
-    p x = P.coefficient x v1 >= P.coefficient x v2
- 
-gt :: Polynomial -> Polynomial -> Bool
-gt v1 v2 = all p (union (P.variables v1) (P.variables v2))
-  where
-    p "" = P.coefficient "" v1 >  P.coefficient "" v2
-    p x  = P.coefficient x  v1 >= P.coefficient x  v2
-
--- >=_A
-geqA :: Algebra -> Term -> Term -> Bool
-geqA a l r = PolyNat.geq (interpret a l) (interpret a r)
-
--- >_A
-gtA :: Algebra -> Term -> Term -> Bool
-gtA a l r = PolyNat.gt (interpret a l) (interpret a r)
 
 -- Encoding functions.
 -- takes unique id in the first argument to avoid collision in encoding.
@@ -48,28 +27,49 @@ coefficient _ x (V y)
   | x == y    = Val 1
   | otherwise = Val 0
 coefficient k x (F f ts) =
-  SMT.plus [ times01 (varFi k f i) (PolyNat.coefficient k x ti) | (i, ti) <- zip [0..] ts ]
+  SMT.plus [ times01 (varFi k f i) (coefficient k x ti) | (i, ti) <- zip [0..] ts ]
 
 -- s >=_A t
 encodeGeqA :: Int -> Rule -> Formula
 encodeGeqA k rule@(l, r) =
   conj (SMT.geq (constantPart k l) (constantPart k r) :
-        [ SMT.geq (PolyNat.coefficient k x l) (PolyNat.coefficient k x r) 
+        [ SMT.geq (coefficient k x l) (coefficient k x r) 
+        | x <- Rule.variables rule ])
+
+-- s >=_A t on negative integers
+encodeGeqA_negint :: Int -> Rule -> Formula
+encodeGeqA_negint k rule@(l, r) =
+  conj (SMT.geq (constantPart k l) (constantPart k r) :
+        [ SMT.geq (coefficient k x r) (coefficient k x l) 
         | x <- Rule.variables rule ])
 
 -- s >_A t
 encodeGtA :: Int -> Rule -> Formula
 encodeGtA k rule@(l, r) =
   conj (SMT.gt (constantPart k l) (constantPart k r) :
-        [ SMT.geq (PolyNat.coefficient k x l) (PolyNat.coefficient k x r) 
+        [ SMT.geq (coefficient k x l) (coefficient k x r) 
+        | x <- Rule.variables rule ])
+
+-- s >_A t
+encodeGtA_negint :: Int -> Rule -> Formula
+encodeGtA_negint k rule@(l, r) =
+  conj (SMT.gt (constantPart k l) (constantPart k r) :
+        [ SMT.geq (coefficient k x r) (coefficient k x l) 
         | x <- Rule.variables rule ])
 
 side_condition :: Int -> INF.INFProblem -> Signature -> Formula
 side_condition k _ sig =
   conj [ SMT.geq (varF0 k f) (Val 0) | (f, _) <- sig ]
 
+side_condition_negint :: Int -> INF.INFProblem -> Signature -> Formula
+side_condition_negint k _ sig =
+  conj [ SMT.geq (Val 0) (varF0 k f) | (f, _) <- sig ]
+
 weakly_simple :: Int -> (String, Int) -> Int -> Formula
 weakly_simple k (f, _) i = varFi k f i
+
+weakly_simple_negint :: Int -> (String, Int) -> Int -> Formula
+weakly_simple_negint k (f, _) i = conj [ varFi k f i, eq (varF0 k f) (Val 0) ]
 
 -- Decoding functions
 
