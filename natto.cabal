@@ -33,5 +33,6 @@ executable natto
     LinearSPONegInt
     RewriteTriple
     RewritePair
+    Algebra
   default-language: GHC2021
   ghc-options:      -Wall
