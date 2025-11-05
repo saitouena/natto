@@ -9,6 +9,9 @@ import qualified Algebra as A
 -- (⩾, ⊒, ⊐)
 data RewriteTriple = Algebra A.Algebra
 
+instance Show RewriteTriple where
+  show (Algebra a) = show a
+
 data Encoder = Encoder {
   _side_condition :: INFProblem -> Signature -> SMT.Formula, -- first TRS to be strictly oriented, second weakly
   _geq' :: Rule -> SMT.Formula, -- ⩾

@@ -8,11 +8,14 @@ import Rule
 import INF
 import SMT
 import qualified Algebra as A
+import qualified GWPO
+import qualified RewriteTriple as RT
 
-data RewritePair = Algebra A.Algebra
+data RewritePair = Algebra A.Algebra | GWPO GWPO.Parameter
 
 instance Show RewritePair where
   show (Algebra a) = "rewrite pair based on algebra.\n\n" ++ show a
+  show (GWPO p) = "rewrite pair based on GWPO.\n\n" ++ GWPO.showParam p
 
 data Encoder = Encoder {
   _side_condition :: INFProblem -> Signature -> Formula, 
@@ -30,6 +33,16 @@ from_algebra_encoder e = Encoder {
 }
   where 
     d m s = Algebra (A._decode e m s)
+
+gwpo :: Int -> RT.Encoder -> [RT.Encoder] -> Encoder
+gwpo k rp1 rps =  Encoder {
+  _side_condition = GWPO.side_condition k rp1 rps,
+  _geq = GWPO.geq k rp1 rps,
+  _gt = GWPO.gt' k rp1 rps,
+  _decode = d
+}
+  where 
+    d m s = GWPO (GWPO.decode k rp1 rps m s)
 
 solve :: INFProblem -> Encoder -> IO (Maybe RewritePair)
 solve p@(Oriented (ctrs, [q@(s, t)])) e = do

@@ -22,5 +22,6 @@ executable natto
     RewriteTriple
     RewritePair
     Algebra
+    GWPO
   default-language: GHC2021
   ghc-options:      -Wall
