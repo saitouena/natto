@@ -12,6 +12,7 @@ type Position = [Int]
 
 instance Show Term where
   show (V x)    = x
+  show (F f []) = f
   show (F f ts) = f ++ "(" ++ intercalate "," [show t | t <- ts] ++ ")"
 
 isVariable :: Term -> Bool

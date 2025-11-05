@@ -13,7 +13,7 @@ data INFProblem = SemiEquational (CTRS, Query) | Join (CTRS, Query) | Oriented (
 showINF :: CTRS -> Query -> String -> String
 showINF ctrs qs typ =
   "reachability problem:\n" ++ 
-  "queries: "  ++ intercalate " /\\ " [ show s ++ " = " ++ show t | (s, t) <- qs ] ++ "\n" ++
+  "queries: "  ++ intercalate " /\\ " [ show s ++ " ->> " ++ show t | (s, t) <- qs ] ++ "\n" ++
   "CTRS (" ++ typ ++ "):\n" ++
   showCTRS ctrs
 
