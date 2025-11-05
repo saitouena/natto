@@ -16,7 +16,7 @@ functions (cs, (l, r))
 showCRule :: CRule -> String
 showCRule (cs, (l, r)) =
   show l ++ " -> " ++ show r ++ " <== " ++
-  intercalate " | " [ show s ++ " = " ++ show t | (s, t) <- cs ]
+  intercalate " /\\ " [ show s ++ " = " ++ show t | (s, t) <- cs ]
 
 crule2rule :: CRule -> Rule
 crule2rule = snd

@@ -48,11 +48,12 @@ inf method filename _c = do -- TODO: certification
   errorOrTRS <- readARI filename
   case errorOrTRS of
     Left e    -> error (show e)
-    Right (Oriented (ctrs, qs)) -> do
+    Right p@(Oriented (ctrs, qs)) -> do
       m <- RewritePair.solve (Oriented (ctrs, [q])) method
       case m of 
         Just rp -> do
           putStrLn "YES"
+          putStrLn (show p)
           putStrLn ("unsatisfiability by co-rewrite pair" ++ if length qs > 1 then " and tupling." else ".")  
           putStrLn (show rp)
         Nothing -> putStrLn "MAYBE" >> putStrLn "no suitable co-rewrite pair is found."

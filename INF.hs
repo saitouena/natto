@@ -9,7 +9,18 @@ import CTRS
 type Query = [(Term, Term)]
 
 data INFProblem = SemiEquational (CTRS, Query) | Join (CTRS, Query) | Oriented (CTRS, Query)
--- the second argument of the tuple is CONDITION (existential closure of the conjunction of conditions)
+
+showINF :: CTRS -> Query -> String -> String
+showINF ctrs qs typ =
+  "reachability problem:\n" ++ 
+  "queries: "  ++ intercalate " /\\ " [ show s ++ " = " ++ show t | (s, t) <- qs ] ++ "\n" ++
+  "CTRS (" ++ typ ++ "):\n" ++
+  showCTRS ctrs
+
+instance Show INFProblem where
+  show (Oriented (ctrs, qs)) = showINF ctrs qs "oriented"
+  show (SemiEquational (ctrs, qs)) = showINF ctrs qs "semi-equational"
+  show (Join (ctrs, qs)) = showINF ctrs qs "join"
 
 -- TODO: avoid name collision
 tupling :: Query -> (Term, Term)
