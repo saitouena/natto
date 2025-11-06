@@ -3,6 +3,8 @@ module Precedence where
 import Data.List
 
 import Term
+import Rule
+import SMT
 
 type Precedence = [(String, Int)]
 
@@ -24,20 +26,18 @@ showPrecedence a =
   "  " ++ showPrecedence' (sortBy f a) ++ "\n\n"
   where f (_,m) (_,n) = compare n m
 
--- guarantee integers to be natural numbers
-shift :: Precedence -> Precedence
-shift pr = [ (f, n + (-m)) | (f, n) <- pr ]
-  where
-    m = minimum [ n | (_, n) <- pr]
+-- encoding
 
--- f >= g
-geqPrec :: Precedence -> Term -> Term -> Bool
-geqPrec p (F f _) (F g _)
-  | m <- lookup f p, n <- lookup g p = m >= n
-geqPrec _ _ _ = error "geqPrec"
+varPrec :: Int -> String -> Exp
+varPrec k f = Var ("p_" ++ show k ++ "_" ++ f)
 
--- f > g
-gtPrec :: Precedence -> Term -> Term -> Bool
-gtPrec p (F f _) (F g _)
-  | m <- lookup f p, n <- lookup g p = m > n
-gtPrec _ _ _ = error "geqPrec"
+geq :: Int -> Rule -> Formula
+geq k (F f _, F g _) = SMT.geq (varPrec k f) (varPrec k g)
+geq _ (s, t) = error ("geq: should not be called to " ++ show s ++ " and " ++ show t)
+
+gt :: Int -> Rule -> Formula
+gt k (F f _, F g _) = SMT.gt (varPrec k f) (varPrec k g)
+gt _ (s, t) = error ("gt: should not be called to " ++ show s ++ " and " ++ show t)
+
+decode :: Int -> Model -> Signature -> Precedence
+decode k m sig = [ (f, evalExp m (varPrec k f)) | (f, _) <- sig ]

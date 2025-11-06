@@ -5,13 +5,15 @@ import Rule
 import INF
 import qualified SMT
 import qualified Algebra as A
+import qualified Precedence as P
 
 -- (⩾, ⊒, ⊐)
-data RewriteTriple = Algebra A.Algebra | Trivial
+data RewriteTriple = Algebra A.Algebra | Trivial | Precedence P.Precedence
 
 instance Show RewriteTriple where
   show (Algebra a) = show a
   show Trivial = "trivial rewrite triple (T x T, T x T, ∅).\n"
+  show (Precedence p) = "rewrite triple induced by precedence.\n" ++ P.showPrecedence p
 
 data Encoder = Encoder {
   _side_condition :: INFProblem -> Signature -> SMT.Formula, -- first TRS to be strictly oriented, second weakly
@@ -31,6 +33,18 @@ trivial = Encoder {
   _weakly_simple = const (const SMT.top),
   _decode = const (const Trivial)
 }
+
+prec :: Int -> Encoder
+prec k = Encoder {
+  _side_condition = const (const SMT.top),
+  _geq' = const SMT.top,
+  _geq = P.geq k,
+  _gt = P.gt k,
+  _weakly_simple = const (const SMT.bottom),
+  _decode = d
+}
+  where
+    d m s = Precedence (P.decode k m s)
 
 from_algebra :: A.Encoder -> Encoder
 from_algebra e = Encoder {

@@ -20,7 +20,7 @@ opt = Command
     <> short 'o'
     <> metavar "ORDER"
     <> value "default"
-    <> help "term ordering (options: P+)")
+    <> help "term ordering (options: L+, L-, G{L+,L-,T,P}+)")
   <*> strOption
     ( long "file"
     <> short 'f'
@@ -38,8 +38,8 @@ main = dispatch =<< execParser opts
       ( fullDesc <> header "natto - a tool for infeasibility" )
 
 rewritePair :: String -> RP.Encoder
-rewritePair "P+" = RP.from_algebra_encoder (A.encoder 1 A.PNat)
-rewritePair "P-" = RP.from_algebra_encoder (A.encoder 1 A.PNeg)
+rewritePair "L+" = RP.from_algebra_encoder (A.encoder 1 A.PNat)
+rewritePair "L-" = RP.from_algebra_encoder (A.encoder 1 A.PNeg)
 rewritePair ('G' : rest) =
   case rts 1 rest of
     rt1 : rts2 -> RP.gwpo 0 rt1 rts2
@@ -50,9 +50,10 @@ rewritePair ('G' : rest) =
       | i == 1 =  RT.from_algebra' (A.encoder i c)
       | otherwise = error "fromA: this case should not happen" 
     rts _ [] = []
-    rts i ('P' : '+' : r) = fromA i A.PNat : rts (i+1) r
-    rts i ('P' : '-' : r) = fromA i A.PNeg : rts (i+1) r
+    rts i ('L' : '+' : r) = fromA i A.PNat : rts (i+1) r
+    rts i ('L' : '-' : r) = fromA i A.PNeg : rts (i+1) r
     rts i ('T' : r) = RT.trivial : rts (i+1) r
+    rts i ('P' : r) = RT.prec i : rts (i+1) r
     rts _ r = error ("rewritePair: failed to parse remaining " ++ r)
 rewritePair s = error ("rewritePair: " ++ s ++ " is not supported.") 
 
