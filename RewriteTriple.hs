@@ -12,7 +12,7 @@ data RewriteTriple = Algebra A.Algebra | Trivial | Precedence P.Precedence
 
 instance Show RewriteTriple where
   show (Algebra a) = show a
-  show Trivial = "trivial rewrite triple (T x T, T x T, ∅).\n"
+  show Trivial = "trivial rewrite triple (T x T, T x T, ∅).\n\n"
   show (Precedence p) = "rewrite triple (T x T, ⊒, ⊐), where (⊒, ⊐) induced by the following precedence:\n" ++ P.showPrecedence p
 
 data Encoder = Encoder {
