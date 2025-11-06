@@ -7,10 +7,11 @@ import qualified SMT
 import qualified Algebra as A
 
 -- (⩾, ⊒, ⊐)
-data RewriteTriple = Algebra A.Algebra
+data RewriteTriple = Algebra A.Algebra | Trivial
 
 instance Show RewriteTriple where
   show (Algebra a) = show a
+  show Trivial = "trivial rewrite triple (T x T, T x T, ∅).\n"
 
 data Encoder = Encoder {
   _side_condition :: INFProblem -> Signature -> SMT.Formula, -- first TRS to be strictly oriented, second weakly
@@ -19,6 +20,16 @@ data Encoder = Encoder {
   _gt :: Rule -> SMT.Formula, -- ⊐
   _weakly_simple :: (String, Int) -> Int -> SMT.Formula, -- weak simplicity of ⊒, for GWPO, 0-indexed
   _decode :: SMT.Model -> Signature -> RewriteTriple
+}
+
+trivial :: Encoder
+trivial = Encoder {
+  _side_condition = const (const SMT.top),
+  _geq' = const SMT.top,
+  _geq = const SMT.top,
+  _gt = const SMT.bottom,
+  _weakly_simple = const (const SMT.top),
+  _decode = const (const Trivial)
 }
 
 from_algebra :: A.Encoder -> Encoder

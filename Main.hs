@@ -41,14 +41,19 @@ rewritePair :: String -> RP.Encoder
 rewritePair "P+" = RP.from_algebra_encoder (A.encoder 1 A.PNat)
 rewritePair "P-" = RP.from_algebra_encoder (A.encoder 1 A.PNeg)
 rewritePair ('G' : rest) =
-  case algebras 1 rest of
-    a1 : as -> RP.gwpo 0 (RT.from_algebra a1) (map RT.from_algebra' as)
+  case rts 1 rest of
+    rt1 : rts2 -> RP.gwpo 0 rt1 rts2
     _ -> error "rewritePair: G(WPO) takes more than 1 rewrite triples."
   where
-    algebras _ [] = []
-    algebras i ('P' : '+' : r) = A.encoder i A.PNat : algebras (i+1) r
-    algebras i ('P' : '-' : r) = A.encoder i A.PNeg : algebras (i+1) r
-    algebras _ r = error ("rewritePair: failed to parse remaining " ++ r)
+    fromA i c
+      | i > 1 = RT.from_algebra' (A.encoder i c)
+      | i == 1 =  RT.from_algebra' (A.encoder i c)
+      | otherwise = error "fromA: this case should not happen" 
+    rts _ [] = []
+    rts i ('P' : '+' : r) = fromA i A.PNat : rts (i+1) r
+    rts i ('P' : '-' : r) = fromA i A.PNeg : rts (i+1) r
+    rts i ('T' : r) = RT.trivial : rts (i+1) r
+    rts _ r = error ("rewritePair: failed to parse remaining " ++ r)
 rewritePair s = error ("rewritePair: " ++ s ++ " is not supported.") 
 
 dispatch :: Command -> IO ()
