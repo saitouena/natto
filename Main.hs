@@ -71,9 +71,14 @@ inf method filename _c = do -- TODO: certification
         Just rp -> do
           putStrLn "YES"
           putStrLn (show p)
-          putStrLn ("unsatisfiability by co-rewrite pair" ++ if length qs > 1 then " and tupling." else ".")  
+          if length qs > 1
+            then do
+              putStrLn "tupling transformation results in the following equivalent reachability problem."
+              putStrLn (show (Oriented (ctrs, [q]))) 
+            else return ()
+          putStrLn ("unsatisfiability by rewrite pair.")  
           putStrLn (show rp)
-        Nothing -> putStrLn "MAYBE" >> putStrLn "no suitable co-rewrite pair is found."
+        Nothing -> putStrLn "MAYBE" >> putStrLn "no suitable rewrite pair is found."
       where
         q = tupling qs
     Right _ -> error "only oriented CTRS is supported."
