@@ -47,8 +47,8 @@ rewritePair ('G' : rest) =
   where
     fromA i c
       | i > 1 = RT.from_algebra' (A.encoder i c)
-      | i == 1 =  RT.from_algebra' (A.encoder i c)
-      | otherwise = error "fromA: this case should not happen" 
+      | i == 1 =  RT.from_algebra (A.encoder i c)
+      | otherwise = error "fromA: this case should not happen (bug)" 
     rts _ [] = []
     rts i ('L' : '+' : r) = fromA i A.PNat : rts (i+1) r
     rts i ('L' : '-' : r) = fromA i A.PNeg : rts (i+1) r
