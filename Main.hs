@@ -4,7 +4,7 @@ import Options.Applicative
 
 import ARIParser
 import INF
-import qualified RewritePair as RP
+import qualified CorewritePair as CRP
 import qualified RewriteTriple as RT
 import qualified Algebra as A
 
@@ -37,12 +37,12 @@ main = dispatch =<< execParser opts
     opts = info (opt <**> helper)
       ( fullDesc <> header "natto - a tool for infeasibility" )
 
-rewritePair :: String -> RP.Encoder
-rewritePair "L+" = RP.from_algebra_encoder (A.encoder 1 A.PNat)
-rewritePair "L-" = RP.from_algebra_encoder (A.encoder 1 A.PNeg)
+rewritePair :: String -> CRP.Encoder
+rewritePair "L+" = CRP.from_algebra_encoder (A.encoder 1 A.PNat)
+rewritePair "L-" = CRP.from_algebra_encoder (A.encoder 1 A.PNeg)
 rewritePair ('G' : rest) =
   case rts 1 rest of
-    rt1 : rts2 -> RP.gwpo 0 rt1 rts2
+    rt1 : rts2 -> CRP.gwpo 0 rt1 rts2
     _ -> error "rewritePair: G(WPO) takes more than 1 rewrite triples."
   where
     fromA i c
@@ -60,13 +60,13 @@ rewritePair s = error ("rewritePair: " ++ s ++ " is not supported.")
 dispatch :: Command -> IO ()
 dispatch (Command o f c) = inf (rewritePair o) f c
 
-inf :: RP.Encoder -> String -> Bool -> IO ()
+inf :: CRP.Encoder -> String -> Bool -> IO ()
 inf method filename _c = do -- TODO: certification
   errorOrTRS <- readARI filename
   case errorOrTRS of
     Left e    -> error (show e)
     Right p@(Oriented (ctrs, qs)) -> do
-      m <- RP.solve (Oriented (ctrs, [q])) method
+      m <- CRP.solve (Oriented (ctrs, [q])) method
       case m of 
         Just rp -> do
           putStrLn "YES"

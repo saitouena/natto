@@ -20,7 +20,7 @@ executable natto
     CTRS
     Status
     RewriteTriple
-    RewritePair
+    CorewritePair
     Algebra
     GWPO
   default-language: GHC2021

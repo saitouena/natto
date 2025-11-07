@@ -1,4 +1,4 @@
-module RewritePair where
+module CorewritePair where
 
 import Data.List
 
@@ -11,17 +11,17 @@ import qualified Algebra as A
 import qualified GWPO
 import qualified RewriteTriple as RT
 
-data RewritePair = Algebra A.Algebra | GWPO GWPO.Parameter
+data CorewritePair = Algebra A.Algebra | GWPO GWPO.Parameter
 
-instance Show RewritePair where
-  show (Algebra a) = "rewrite pair based on algebra.\n\n" ++ show a
-  show (GWPO p) = "rewrite pair based on GWPO.\n\n" ++ GWPO.showParam p
+instance Show CorewritePair where
+  show (Algebra a) = "co-rewrite pair based on algebra.\n\n" ++ show a
+  show (GWPO p) = "co-rewrite pair based on GWPO.\n\n" ++ GWPO.showParam p
 
 data Encoder = Encoder {
   _side_condition :: INFProblem -> Signature -> Formula, 
   _geq :: Rule -> Formula,
   _gt :: Rule -> Formula,
-  _decode :: Model -> Signature -> RewritePair
+  _decode :: Model -> Signature -> CorewritePair
 }
 
 from_algebra_encoder :: A.Encoder -> Encoder
@@ -44,7 +44,7 @@ gwpo k rp1 rps =  Encoder {
   where 
     d m s = GWPO (GWPO.decode k rp1 rps m s)
 
-solve :: INFProblem -> Encoder -> IO (Maybe RewritePair)
+solve :: INFProblem -> Encoder -> IO (Maybe CorewritePair)
 solve p@(Oriented (ctrs, [q@(s, t)])) e = do
   out <- sat "z3" f
   case out of
