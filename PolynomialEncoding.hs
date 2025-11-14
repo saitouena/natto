@@ -70,7 +70,7 @@ weakly_simple k (f, _) i = varFi k f i
 
 weakly_simple_negint :: Int -> (String, Int) -> Int -> Formula
 weakly_simple_negint k (f, n) i =
-  conj [ varFi k f i, eq (varF0 k f) (Val 0),
+  conj [ eq (varF0 k f) (Val 0),
          conj [ neg (varFi k f j) | j <- [0..(n-1)], j /= i ] ]
 
 -- Decoding functions
