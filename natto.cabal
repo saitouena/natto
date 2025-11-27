@@ -23,5 +23,6 @@ executable natto
     CorewritePair
     Algebra
     GWPO
+    CorewriteQuintuple
   default-language: GHC2021
   ghc-options:      -Wall
