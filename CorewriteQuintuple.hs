@@ -14,7 +14,7 @@ data CorewriteQuintuple =
 
 instance Show CorewriteQuintuple where
   show (Algebra a) = show a
-  show Trivial = "trivial (neutral) co-rewrite quintuple (T x T, T x T, ∅, T x T, ∅).\n\n"
+  show Trivial = "trivial (neutral) co-rewrite quintuple.\n\n"
   show (Precedence p) = "co-rewrite quintuple induced by the following precedence:\n" ++ P.showPrecedence p
 
 data Encoder = Encoder {
