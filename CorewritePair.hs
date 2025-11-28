@@ -9,7 +9,7 @@ import INF
 import SMT
 import qualified Algebra as A
 import qualified GWPO
-import qualified RewriteTriple as RT
+import qualified CorewriteQuintuple as CRQ
 
 data CorewritePair = Algebra A.Algebra | GWPO GWPO.Parameter
 
@@ -34,11 +34,11 @@ from_algebra_encoder e = Encoder {
   where 
     d m s = Algebra (A._decode e m s)
 
-gwpo :: Int -> RT.Encoder -> [RT.Encoder] -> Encoder
+gwpo :: Int -> CRQ.Encoder -> [CRQ.Encoder] -> Encoder
 gwpo k rp1 rps =  Encoder {
   _side_condition = GWPO.side_condition k rp1 rps,
   _geq = GWPO.geq k rp1 rps,
-  _gt = GWPO.gt' k rp1 rps,
+  _gt = GWPO.cogt k,
   _decode = d
 }
   where 

@@ -5,7 +5,7 @@ import Options.Applicative
 import ARIParser
 import INF
 import qualified CorewritePair as CRP
-import qualified RewriteTriple as RT
+import qualified CorewriteQuintuple as CRQ
 import qualified Algebra as A
 
 data Command = Command
@@ -37,28 +37,28 @@ main = dispatch =<< execParser opts
     opts = info (opt <**> helper)
       ( fullDesc <> header "natto - a tool for infeasibility" )
 
-rewritePair :: String -> CRP.Encoder
-rewritePair "L+" = CRP.from_algebra_encoder (A.encoder 1 A.PNat)
-rewritePair "L-" = CRP.from_algebra_encoder (A.encoder 1 A.PNeg)
-rewritePair ('G' : rest) =
-  case rts 1 rest of
-    rt1 : rts2 -> CRP.gwpo 0 rt1 rts2
-    _ -> error "rewritePair: G(WPO) takes more than 1 rewrite triples."
+corewritePair :: String -> CRP.Encoder
+corewritePair "L+" = CRP.from_algebra_encoder (A.encoder 1 A.PNat)
+corewritePair "L-" = CRP.from_algebra_encoder (A.encoder 1 A.PNeg)
+corewritePair ('G' : rest) =
+  case crqs 1 rest of
+    crq1 : crqs2 -> CRP.gwpo 0 crq1 crqs2
+    _ -> error "corewritePair: G(WPO) takes more than 1 corewrite quintuples."
   where
     fromA i c
-      | i > 1 = RT.from_algebra' (A.encoder i c)
-      | i == 1 =  RT.from_algebra (A.encoder i c)
+      | i > 1 = CRQ.from_algebra' (A.encoder i c)
+      | i == 1 =  CRQ.from_algebra (A.encoder i c)
       | otherwise = error "fromA: this case should not happen (bug)" 
-    rts _ [] = []
-    rts i ('L' : '+' : r) = fromA i A.PNat : rts (i+1) r
-    rts i ('L' : '-' : r) = fromA i A.PNeg : rts (i+1) r
-    rts i ('T' : r) = RT.trivial : rts (i+1) r
-    rts i ('P' : r) = RT.prec i : rts (i+1) r
-    rts _ r = error ("rewritePair: failed to parse remaining " ++ r)
-rewritePair s = error ("rewritePair: " ++ s ++ " is not supported.") 
+    crqs _ [] = []
+    crqs i ('L' : '+' : r) = fromA i A.PNat : crqs (i+1) r
+    crqs i ('L' : '-' : r) = fromA i A.PNeg : crqs (i+1) r
+    crqs i ('T' : r) = CRQ.trivial : crqs (i+1) r
+    -- crqs i ('P' : r) = CRQ.prec i : crqs (i+1) r
+    crqs _ r = error ("corewritePair: failed to parse remaining " ++ r)
+corewritePair s = error ("corewritePair: " ++ s ++ " is not supported.") 
 
 dispatch :: Command -> IO ()
-dispatch (Command o f c) = inf (rewritePair o) f c
+dispatch (Command o f c) = inf (corewritePair o) f c
 
 inf :: CRP.Encoder -> String -> Bool -> IO ()
 inf method filename _c = do -- TODO: certification
@@ -76,9 +76,9 @@ inf method filename _c = do -- TODO: certification
               putStrLn "tupling transformation results in the following equivalent reachability problem."
               putStrLn (show (Oriented (ctrs, [q]))) 
             else return ()
-          putStrLn ("unsatisfiability by rewrite pair.")  
+          putStrLn ("unsatisfiability by co-rewrite pair.")  
           putStrLn (show rp)
-        Nothing -> putStrLn "MAYBE" >> putStrLn "no suitable rewrite pair is found."
+        Nothing -> putStrLn "MAYBE" >> putStrLn "no suitable co-rewrite pair is found."
       where
         q = tupling qs
     Right _ -> error "only oriented CTRS is supported."
