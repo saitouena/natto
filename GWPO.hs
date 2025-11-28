@@ -176,8 +176,8 @@ side_condition rp_id rp1 rp2 p@(INF.Oriented (ctrs, qs)) sig = conj $
     | rl@(F _ ss, F _ ts) <- possible, i <- [0..(length ss)], j <- [0..(length ts)], b <- [True, False]
   ]
   where
-    collapse (cs, rl) = rl : cs
-    qs' = [ (t, s) | (s, t) <- qs ] -- flip
+    collapse (cs, rl) = rl : [ (t, s) | (s, t) <- cs ] -- atoms must be flipped!
+    qs' = [ (t, s) | (s, t) <- qs ] -- the same as above
     possible = nub [ (s', t') | (lhs, rhs) <- qs' ++ (concatMap collapse ctrs),
                                 s' <- subterms lhs,
                                 t' <- subterms rhs ]
