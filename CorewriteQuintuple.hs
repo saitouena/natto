@@ -5,20 +5,20 @@ import Rule
 import INF
 import qualified SMT
 import qualified Algebra as A
--- import qualified Precedence as P
+import qualified Precedence as P
 
 data CorewriteQuintuple =
   Algebra A.Algebra |
-  Trivial -- |
---  Precedence P.Precedence
+  Trivial |
+  Precedence P.Precedence
 
 instance Show CorewriteQuintuple where
   show (Algebra a) = show a
   show Trivial = "trivial (neutral) co-rewrite quintuple (T x T, T x T, ∅, T x T, ∅).\n\n"
-  -- show (Precedence p) = "rewrite triple (T x T, ⊒, ⊐), where (⊒, ⊐) induced by the following precedence:\n" ++ P.showPrecedence p
+  show (Precedence p) = "co-rewrite quintuple induced by the following precedence:\n" ++ P.showPrecedence p
 
 data Encoder = Encoder {
-  _side_condition :: INFProblem -> Signature -> SMT.Formula, -- first TRS to be strictly oriented, second weakly
+  _side_condition :: INFProblem -> Signature -> SMT.Formula,
   _geq' :: Rule -> SMT.Formula, -- ⩾
   _geq :: Rule -> SMT.Formula, -- ⊒
   _gt :: Rule -> SMT.Formula, -- ⊐
@@ -40,17 +40,20 @@ trivial = Encoder {
   _decode = const (const Trivial)
 }
 
--- prec :: Int -> Encoder
--- prec k = Encoder {
---   _side_condition = const (const SMT.top),
---   _geq' = const SMT.top,
---   _geq = P.geq k,
---   _gt = P.gt k,
---   _weakly_simple = const (const SMT.bottom),
---   _decode = d
--- }
---   where
---     d m s = Precedence (P.decode k m s)
+prec :: Int -> Encoder
+prec k = Encoder {
+  _side_condition = side,
+  _geq' = const SMT.top,
+  _geq = P.geq k,
+  _gt = P.gt k,
+  _cogeq = P.cogeq k,
+  _cogt = P.cogt k,
+  _weakly_simple = const (const SMT.bottom),
+  _decode = d
+}
+  where
+    d m s = Precedence (P.decode k m s)
+    side _ sig = P.side_condition k sig
 
 from_algebra :: A.Encoder -> Encoder
 from_algebra e = Encoder {

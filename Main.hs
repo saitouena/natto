@@ -53,7 +53,7 @@ corewritePair ('G' : rest) =
     crqs i ('L' : '+' : r) = fromA i A.PNat : crqs (i+1) r
     crqs i ('L' : '-' : r) = fromA i A.PNeg : crqs (i+1) r
     crqs i ('T' : r) = CRQ.trivial : crqs (i+1) r
-    -- crqs i ('P' : r) = CRQ.prec i : crqs (i+1) r
+    crqs i ('P' : r) = CRQ.prec i : crqs (i+1) r
     crqs _ r = error ("corewritePair: failed to parse remaining " ++ r)
 corewritePair s = error ("corewritePair: " ++ s ++ " is not supported.") 
 
