@@ -50,6 +50,7 @@ side_condition k sig = conj $
     | f <- fs, g <- fs, h <- fs
   ] ++ 
   [ implies (varS k f g) (varW k f g) | f <- fs, g <- fs ] ++ -- normality
+  [ disj [ varS k f g, varS k g f ] | f <- fs, g <- fs, f /= g ] ++ -- totality (remove me to enjoy full power)
   [ conj [ varW k f f, neg (varS k f f) ] | f <- fs ] -- >= is reflexive & > is reflexive
   where
     fs = map fst sig
