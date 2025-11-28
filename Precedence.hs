@@ -13,7 +13,7 @@ type Precedence = (Relation, Relation) -- order pair (>=, >)
 showPrecedence :: Precedence -> String
 showPrecedence (w, s) =
   List.intercalate "; " [ f1 ++ " >= " ++ f2 | (f1, f2) <- Set.toList w ] ++ "\n" ++
-  List.intercalate "; " [ f1 ++ " > " ++ f2 | (f1, f2) <- Set.toList s ]
+  List.intercalate "; " [ f1 ++ " > " ++ f2 | (f1, f2) <- Set.toList s ] ++ "\n"
 
 -- encoding
 
