@@ -19,7 +19,6 @@ executable natto
     CRule
     CTRS
     Status
-    RewriteTriple
     CorewritePair
     Algebra
     GWPO
