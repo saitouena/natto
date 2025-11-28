@@ -28,7 +28,7 @@ from_algebra_encoder :: A.Encoder -> Encoder
 from_algebra_encoder e = Encoder {
   _side_condition = A._side_condition e,
   _geq = A._geq e,
-  _gt = A._gt e,
+  _gt = A._nleq e,
   _decode = d
 }
   where 

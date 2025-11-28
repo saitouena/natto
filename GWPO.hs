@@ -156,7 +156,7 @@ geq k rp1 rp2 rl = conj (varGeq' True k rl : CRQ._geq' rp1 rl : [ CRQ._geq' rp r
 
 -- >_cogwpo
 cogt :: Int -> Rule -> Formula
-cogt k rl = varGeq' False k rl
+cogt k rl = varGt' False k rl
 
 side_condition :: Int -> CRQ.Encoder -> [CRQ.Encoder] -> INF.INFProblem -> Signature -> Formula
 side_condition rp_id rp1 rp2 p@(INF.Oriented (ctrs, qs)) sig = conj $
