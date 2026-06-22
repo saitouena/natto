@@ -22,7 +22,7 @@
 
 \begin{document}
 
-\title{Natto: a small infeasibility prover based on term orders}
+\title{Natto 0.2: A Small Infeasibility Prover}
 
 \titlerunning{Natto}
 \author{Teppei Saito}
@@ -30,18 +30,17 @@
 \maketitle
 
 Natto is a prototype tool for infeasibility analysis, primarily developed to
-assess the impact of formalizing order-based infeasibility methods~\cite{KSTY25}
-in the context of certification. It implements a subset of the infeasibility
+assess the impact of formalizing order-based infeasibility methods
+in the context of certification~\cite{KSTY25}. It implements a subset of the infeasibility
 techniques used in the Nagoya Termination Tool~\cite{YKS14,Yam22}, specifically
 polynomial interpretations over the positive and negative integers, as well as
-the weighted path order. The generated proofs are verifiable by \ceta.
+the weighted path order. 
 
-\begin{thebibliography}{10}
-\bibitem{KSTY25}
-D.~Kim, T.~Saito, R.~Thiemann, and A.~Yamada.
-\newblock An Isabelle formalization of co-rewrite pairs for non-reachability in term rewriting.
-\newblock In {\em Proc.\ 14th CPP}, pages 272--282, 2025.
+Compared to the 2025 version, 
+the weighted path order is upgraded to the \emph{generalized} weighted path order~\cite{Sai26}.
+Proof output in the CFP 3 format is temporarily unsupported.
 
+\begin{thebibliography}{99}
 \bibitem{YKS14}
 A.~Yamada, K.~Kusakari, and T.~Sakabe.
 \newblock Nagoya Termination Tool.
@@ -52,6 +51,15 @@ A.~Yamada.
 \newblock Term orderings for non-reachability of (conditional) rewriting.
 \newblock In {\em Proc.\ 11th IJCAR}, LNAI 13385, pages 248--267, 2022.
 
+\bibitem{KSTY25}
+D.~Kim, T.~Saito, R.~Thiemann, and A.~Yamada.
+\newblock An Isabelle formalization of co-rewrite pairs for non-reachability in term rewriting.
+\newblock In {\em Proc.\ 14th CPP}, pages 272--282, 2025.
+
+\bibitem{Sai26}
+T.~Saito.
+\newblock Unifying semantic path order and weighted path order.
+\newblock Doctoral dissertation, Japan Advanced Institute of Science and Technology, 2026.
 \end{thebibliography}
 
 \end{document}
