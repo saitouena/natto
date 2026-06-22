@@ -22,7 +22,7 @@
 
 \begin{document}
 
-\title{Natto 0.2: A Small Infeasibility Prover}
+\title{Natto 0.2: An Infeasibility Prover}
 
 \titlerunning{Natto}
 \author{Teppei Saito}
@@ -30,36 +30,36 @@
 \maketitle
 
 Natto is a prototype tool for infeasibility analysis, primarily developed to
-assess the impact of formalizing order-based infeasibility methods
-in the context of certification~\cite{KSTY25}. It implements a subset of the infeasibility
-techniques used in the Nagoya Termination Tool~\cite{YKS14,Yam22}, specifically
-polynomial interpretations over the positive and negative integers, as well as
-the weighted path order. 
+assess the impact of formalizing order-based infeasibility methods for
+certification~\cite{KSTY25}. It implements a subset of the infeasibility
+techniques used in the Nagoya Termination Tool~\cite{YKS14,Yam22}, namely
+polynomial interpretations over the integers and the weighted path order.
 
 Compared to the 2025 version, 
-the weighted path order is upgraded to the \emph{generalized} weighted path order~\cite{Sai26}.
-Proof output in the CFP 3 format is temporarily unsupported.
+the weighted path order has been extended to the \emph{generalized} weighted
+path order~\cite{Sai26}. Proof output in the CFP 3 format is currently
+unsupported.
 
 \begin{thebibliography}{99}
 \bibitem{YKS14}
 A.~Yamada, K.~Kusakari, and T.~Sakabe.
 \newblock Nagoya Termination Tool.
-\newblock In {\em Proc.\ RTA-TLCA 2014}, LNCS 8560, pages 466--475, 2014.
+\newblock In {\em Proc.\ of RTA-TLCA 2014}, LNCS 8560, pages 466--475, 2014.
 
 \bibitem{Yam22}
 A.~Yamada.
 \newblock Term orderings for non-reachability of (conditional) rewriting.
-\newblock In {\em Proc.\ 11th IJCAR}, LNAI 13385, pages 248--267, 2022.
+\newblock In {\em Proc.\ of the 11th IJCAR}, LNAI 13385, pages 248--267, 2022.
 
 \bibitem{KSTY25}
 D.~Kim, T.~Saito, R.~Thiemann, and A.~Yamada.
 \newblock An Isabelle formalization of co-rewrite pairs for non-reachability in term rewriting.
-\newblock In {\em Proc.\ 14th CPP}, pages 272--282, 2025.
+\newblock In {\em Proc.\ of the 14th CPP}, pages 272--282, 2025.
 
 \bibitem{Sai26}
 T.~Saito.
 \newblock Unifying semantic path order and weighted path order.
-\newblock Doctoral dissertation, Japan Advanced Institute of Science and Technology, 2026.
+\newblock PhD thesis, Japan Advanced Institute of Science and Technology, 2026.
 \end{thebibliography}
 
 \end{document}
