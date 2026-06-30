@@ -23,5 +23,7 @@ executable natto
     Algebra
     GWPO
     CorewriteQuintuple
+    Finite
+    EncodingFinite
   default-language: GHC2021
   ghc-options:      -Wall
