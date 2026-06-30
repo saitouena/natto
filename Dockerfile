@@ -26,5 +26,7 @@ COPY . .
 RUN cabal build --enable-executable-static \
     --ghc-options="-optl-static -optl-pthread -optl-lm -optl-ldl -optl-lrt -optl-lgmp -optl-lffi"
 
+RUN cp "$(cabal list-bin natto)" /natto-static
+
 FROM scratch
-COPY --from=0 /app/dist-newstyle/build/x86_64-linux/ghc-*/natto-*/x/natto/build/natto/natto /natto-static
+COPY --from=0 /natto-static /natto-static
