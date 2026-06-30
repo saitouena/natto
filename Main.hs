@@ -1,6 +1,7 @@
 module Main where
 
 import Options.Applicative
+import Options.Applicative.Help.Pretty (Doc, pretty, vsep)
 
 import ARIParser
 import INF
@@ -19,12 +20,10 @@ opt = Command
     ( long "order"
     <> short 'o'
     <> metavar "ORDER"
-    <> value "default"
-    <> help "term ordering (options: L+, L-, F, G{L+,L-,T,P,F}+)")
-  <*> strOption
-    ( long "file"
-    <> short 'f'
-    <> metavar "TARGET"
+    <> value "GTF"
+    <> help "co-rewrite pair configuration")
+  <*> argument str
+    ( metavar "TARGET"
     <> help "target file in ARI format")
   <*> switch
     ( long "cert"
@@ -35,7 +34,29 @@ main :: IO ()
 main = dispatch =<< execParser opts
   where
     opts = info (opt <**> helper)
-      ( fullDesc <> header "natto - a tool for infeasibility" )
+      ( fullDesc
+     <> header "Natto -- An Infeasibility Prover"
+     <> footerDoc (Just nattoHelpFooter)
+      )
+
+nattoHelpFooter :: Doc
+nattoHelpFooter = vsep
+  [ pretty ("Order configuration grammar:" :: String)
+  , pretty ("  O ::= L+              (⩾A, >A) with linear polynomial interpretation A over naturals" :: String)
+  , pretty ("      | L-              (⩾A, >A) with linear polynomial interpretation A over negative integers" :: String)
+  , pretty ("      | F               (=A, >A) with interpretation on {0,1}" :: String)
+  , pretty ("      | F'              (=A ∩ ⩾A#, >A#) with interpretation A on {0,1}" :: String)
+  , pretty ("      | GQ+             GWPO" :: String)
+  , pretty ("  Q ::= L+              (⩾A, ⩾A#, >A#, ⩾A#, >A#) with linear polynomial interpretation over naturals" :: String)
+  , pretty ("      | L-              (⩾A, ⩾A#, >A#, ⩾A#, >A#) with linear polynomial interpretation over negative integers" :: String)
+  , pretty ("      | F               (=A, ⩾A#, >A#, ⩾A#, >A#) with interpretation A on {0,1}" :: String)
+  , pretty ("      | T               trivial" :: String)
+  , pretty ("      | P               precedence" :: String)
+  , pretty ("Examples:" :: String)
+  , pretty ("  natto TARGET" :: String)
+  , pretty ("  natto -o 'L+' TARGET" :: String)
+  , pretty ("  natto -o 'GTF' TARGET" :: String)
+  ]
 
 corewritePair :: String -> CRP.Encoder
 corewritePair "L+" = CRP.from_algebra_encoder (A.encoder 1 A.PNat)
