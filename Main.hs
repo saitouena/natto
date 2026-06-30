@@ -40,6 +40,7 @@ main = dispatch =<< execParser opts
 corewritePair :: String -> CRP.Encoder
 corewritePair "L+" = CRP.from_algebra_encoder (A.encoder 1 A.PNat)
 corewritePair "L-" = CRP.from_algebra_encoder (A.encoder 1 A.PNeg)
+corewritePair "F'" = CRP.via_model (A.encoder 1 A.Fin)
 corewritePair "F" = CRP.from_algebra_encoder (A.encoder 1 A.Fin)
 corewritePair ('G' : rest) =
   case crqs 1 rest of

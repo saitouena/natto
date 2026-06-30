@@ -6,7 +6,7 @@ import CTRS
 import Term
 import Rule
 import INF
-import SMT
+import qualified SMT
 import qualified Algebra as A
 import qualified GWPO
 import qualified CorewriteQuintuple as CRQ
@@ -18,10 +18,10 @@ instance Show CorewritePair where
   show (GWPO p) = "co-rewrite pair based on GWPO.\n\n" ++ GWPO.showParam p
 
 data Encoder = Encoder {
-  _side_condition :: INFProblem -> Signature -> Formula, 
-  _geq :: Rule -> Formula,
-  _gt :: Rule -> Formula,
-  _decode :: Model -> Signature -> CorewritePair
+  _side_condition :: INFProblem -> Signature -> SMT.Formula, 
+  _geq :: Rule -> SMT.Formula,
+  _gt :: Rule -> SMT.Formula,
+  _decode :: SMT.Model -> Signature -> CorewritePair
 }
 
 from_algebra_encoder :: A.Encoder -> Encoder
@@ -33,7 +33,24 @@ from_algebra_encoder e = Encoder {
 }
   where 
     d m s = Algebra (A._decode e m s)
-    side _ sig = conj (A._well_defined e sig : [ A._weakly_monotone e fn i | fn@(_, n) <- sig, i <- [0..(n-1)] ])
+    side _ sig = SMT.conj (A._well_defined e sig : [ A._weakly_monotone e fn i | fn@(_, n) <- sig, i <- [0..(n-1)] ])
+
+-- (=A ∩ >=A#, >A#)
+via_model :: A.Encoder -> Encoder
+via_model e = Encoder {
+  _side_condition = side,
+  _geq = \rl -> SMT.conj [ A._eq e rl, geq rl ],
+  _gt = gt,
+  _decode = d
+}
+  where 
+    d m s = Algebra (A._decode e m (sigext s))
+    sigext sig = sig ++ [ (f ++ "#", n) | (f, n) <- sig ]
+    side _ sig = A._well_defined e (sigext sig)
+    geq (s@(F _ _), t@(F _ _)) = A._geq e (sharp s, sharp t)
+    geq _ = SMT.bottom
+    gt (s@(F _ _), t@(F _ _)) = A._gt e (sharp s, sharp t) 
+    gt _ = SMT.bottom
 
 gwpo :: Int -> CRQ.Encoder -> [CRQ.Encoder] -> Encoder
 gwpo k rp1 rps =  Encoder {
@@ -47,16 +64,16 @@ gwpo k rp1 rps =  Encoder {
 
 solve :: INFProblem -> Encoder -> IO (Maybe CorewritePair)
 solve p@(Oriented (ctrs, [q@(s, t)])) e = do
-  out <- sat "z3" f
+  out <- SMT.sat "z3" f
   case out of
     Just model -> return (Just (_decode e model sig))
     Nothing -> return Nothing
   where
-    f = conj [
+    f = SMT.conj [
         _side_condition e p sig, 
         _gt e (t, s),
-        conj [
-          disj (_geq e rl : [ _gt e (v, u) | (u, v) <- phi ])
+        SMT.conj [
+          SMT.disj (_geq e rl : [ _gt e (v, u) | (u, v) <- phi ])
           | (phi, rl) <- ctrs 
         ]
       ]
