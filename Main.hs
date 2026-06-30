@@ -20,7 +20,7 @@ opt = Command
     ( long "order"
     <> short 'o'
     <> metavar "ORDER"
-    <> value "GTF"
+    <> value "L-,L+,F,GTL+,GL-L-,GTF"
     <> help "co-rewrite pair configuration")
   <*> argument str
     ( metavar "TARGET"
