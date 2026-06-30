@@ -3,11 +3,10 @@ module EncodingFinite where
 import Data.List
 import Term
 import Rule
-import TRS
 import SMT
 import Finite
 
--- all bit vectors of length n
+-- all bit vectors of length ncrqs i ('L' : '-' : r) = fromA i A.PNeg : crqs (i+1) r
 bitVectors :: Int -> [[Int]]
 bitVectors n = sequence (replicate n [0, 1])
 
@@ -76,9 +75,6 @@ geq_A k rule = rel_A geq_B k rule
 
 gt_A :: Int -> Rule -> Formula
 gt_A k rule = rel_A gt_B k rule
-
-well_defined :: Int -> (TRS, TRS) -> Signature -> Formula
-well_defined _ _ _ = top
 
 weakly_monotone :: Int -> (String, Int) -> Int -> Formula
 weakly_monotone k (f, n) i =

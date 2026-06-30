@@ -29,6 +29,12 @@ coefficient _ x (V y)
 coefficient k x (F f ts) =
   SMT.plus [ times01 (varFi k f i) (coefficient k x ti) | (i, ti) <- zip [0..] ts ]
 
+-- s =_A t
+encodeEqA :: Int -> Rule -> Formula
+encodeEqA k rule@(l, r) =
+  conj (SMT.eq (constantPart k l) (constantPart k r) :
+        [ SMT.eq (coefficient k x l) (coefficient k x r) | x <- Rule.variables rule ])
+
 -- s >=_A t
 encodeGeqA :: Int -> Rule -> Formula
 encodeGeqA k rule@(l, r) =

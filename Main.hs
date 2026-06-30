@@ -20,7 +20,7 @@ opt = Command
     <> short 'o'
     <> metavar "ORDER"
     <> value "default"
-    <> help "term ordering (options: L+, L-, G{L+,L-,T,P}+)")
+    <> help "term ordering (options: L+, L-, F, G{L+,L-,T,P,F}+)")
   <*> strOption
     ( long "file"
     <> short 'f'
@@ -40,6 +40,7 @@ main = dispatch =<< execParser opts
 corewritePair :: String -> CRP.Encoder
 corewritePair "L+" = CRP.from_algebra_encoder (A.encoder 1 A.PNat)
 corewritePair "L-" = CRP.from_algebra_encoder (A.encoder 1 A.PNeg)
+corewritePair "F" = CRP.from_algebra_encoder (A.encoder 1 A.Fin)
 corewritePair ('G' : rest) =
   case crqs 1 rest of
     crq1 : crqs2 -> CRP.gwpo 0 crq1 crqs2
@@ -52,6 +53,7 @@ corewritePair ('G' : rest) =
     crqs _ [] = []
     crqs i ('L' : '+' : r) = fromA i A.PNat : crqs (i+1) r
     crqs i ('L' : '-' : r) = fromA i A.PNeg : crqs (i+1) r
+    crqs i ('F' : r) = fromA i A.Fin : crqs (i+1) r
     crqs i ('T' : r) = CRQ.trivial : crqs (i+1) r
     crqs i ('P' : r) = CRQ.prec i : crqs (i+1) r
     crqs _ r = error ("corewritePair: failed to parse remaining " ++ r)

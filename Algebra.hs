@@ -6,10 +6,13 @@ import INF
 import SMT
 import qualified Polynomial as P
 import qualified PolynomialEncoding as PE
+import qualified Finite as F
+import qualified EncodingFinite as FE
 
 data Algebra = PolyNat P.Algebra
              | PolyNeg P.Algebra
-data Class = PNat | PNeg
+             | Finite F.Algebra
+data Class = PNat | PNeg | Fin
 
 instance Show Algebra where
   show (PolyNat a) = 
@@ -20,9 +23,14 @@ instance Show Algebra where
     "linear polynomial interpretations on integers below 0:\n" ++
     "\n" ++
     P.showAlgebra a
+  show (Finite a) = 
+    "finite algebra:\n" ++
+    "\n" ++
+    F.show_algebra a
 
 data Encoder =  Encoder {
   _side_condition :: INFProblem -> Signature -> Formula,
+  _eq :: Rule -> Formula, -- =A
   _geq :: Rule -> Formula, -- ⩾_A
   _gt :: Rule -> Formula, -- >_A
   _nlt :: Rule -> Formula, -- A ⊧ s ≮ t
@@ -34,6 +42,7 @@ data Encoder =  Encoder {
 encoder :: Int -> Class -> Encoder
 encoder k PNat = Encoder {
   _side_condition = PE.side_condition k,
+  _eq = PE.encodeEqA k,
   _geq = PE.encodeGeqA k,
   _gt = PE.encodeGtA k,
   _nlt = PE.encodeGeqA k,
@@ -45,6 +54,7 @@ encoder k PNat = Encoder {
     d m s = PolyNat (PE.decode k m s)
 encoder k PNeg = Encoder {
   _side_condition = PE.side_condition_negint k,
+  _eq = PE.encodeEqA k,
   _geq = PE.encodeGeqA_negint k,
   _gt = PE.encodeGtA_negint k,
   _nlt = PE.encodeGeqA_negint k,
@@ -54,3 +64,13 @@ encoder k PNeg = Encoder {
 }
   where
     d m s = PolyNeg (PE.decode k m s)
+encoder k Fin = Encoder {
+  _side_condition = \_ -> \_ -> top,
+  _eq = FE.eq_A k,
+  _geq = FE.geq_A k,
+  _gt = FE.gt_A k,
+  _nlt = FE.geq_A k,
+  _nleq = FE.gt_A k,
+  _weakly_simple = FE.weakly_simple k,
+  _decode = \m -> \s ->  Finite (FE.decode_algebra k m s)
+}
