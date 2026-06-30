@@ -46,6 +46,10 @@ corewritePair ('G' : rest) =
     crq1 : crqs2 -> CRP.gwpo 0 crq1 crqs2
     _ -> error "corewritePair: G(WPO) takes more than 1 corewrite quintuples."
   where
+    fromA i A.Fin
+      | i > 1 = CRQ.model (A.encoder i A.Fin)
+      | i == 1 =  CRQ.from_algebra (A.encoder i A.Fin)
+      | otherwise = error "fromA: this case should not happen (bug)" 
     fromA i c
       | i > 1 = CRQ.from_algebra' (A.encoder i c)
       | i == 1 =  CRQ.from_algebra (A.encoder i c)

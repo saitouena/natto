@@ -95,3 +95,25 @@ from_algebra' e = Encoder {
     nlt _ = error "nlt (from_algebra'): not applicable to variables"
     nleq (s@(F _ _), t@(F _ _)) = A._nleq e (sharp s, sharp t) 
     nleq _ = error "nleq (from_algebra'): not applicable to variables"
+
+-- (=A, >=A#, >A#, >=A#, >A#)
+model :: A.Encoder -> Encoder
+model e = Encoder {
+  _side_condition = side,
+  _geq' = A._eq e,
+  _geq = geq,
+  _gt = gt,
+  _cogeq = geq,
+  _cogt = gt,
+  _weakly_simple = bot,
+  _decode = d
+}
+  where 
+    d m s = Algebra (A._decode e m (sigext s))
+    bot _ _ = SMT.bottom
+    sigext sig = sig ++ [ (f ++ "#", n) | (f, n) <- sig ]
+    side _ sig = A._well_defined e (sigext sig)
+    geq (s@(F _ _), t@(F _ _)) = A._geq e (sharp s, sharp t)
+    geq _ = error "geq (from_algebra'): not applicable to variables"
+    gt (s@(F _ _), t@(F _ _)) = A._gt e (sharp s, sharp t) 
+    gt _ = error "gt (from_algebra'): not applicable to variables"
