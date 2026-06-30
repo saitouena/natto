@@ -11,10 +11,11 @@ import qualified Algebra as A
 import qualified GWPO
 import qualified CorewriteQuintuple as CRQ
 
-data CorewritePair = Algebra A.Algebra | GWPO GWPO.Parameter
+data CorewritePair = Algebra A.Algebra | Model A.Algebra | GWPO GWPO.Parameter
 
 instance Show CorewritePair where
-  show (Algebra a) = "co-rewrite pair based on algebra.\n\n" ++ show a
+  show (Algebra a) = "co-rewrite pair (⩾A, >A) based on following algebra A.\n\n" ++ show a
+  show (Model a) = "co-rewrite pair (=A ∩ ⩾A#, >A#) based on following algebra A.\n\n" ++ show a
   show (GWPO p) = "co-rewrite pair based on GWPO.\n\n" ++ GWPO.showParam p
 
 data Encoder = Encoder {
@@ -44,7 +45,7 @@ via_model e = Encoder {
   _decode = d
 }
   where 
-    d m s = Algebra (A._decode e m (sigext s))
+    d m s = Model (A._decode e m (sigext s))
     sigext sig = sig ++ [ (f ++ "#", n) | (f, n) <- sig ]
     side _ sig = A._well_defined e (sigext sig)
     geq (s@(F _ _), t@(F _ _)) = A._geq e (sharp s, sharp t)

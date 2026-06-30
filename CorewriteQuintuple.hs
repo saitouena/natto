@@ -9,11 +9,21 @@ import qualified Precedence as P
 
 data CorewriteQuintuple =
   Algebra A.Algebra |
+  Marked A.Algebra |
+  Model A.Algebra |
   Trivial |
   Precedence P.Precedence
 
 instance Show CorewriteQuintuple where
-  show (Algebra a) = show a
+  show (Algebra a) =
+    "co-rewrite quintuple (⩾A, ⩾A, >A, ⩾A, >A) induced by following algebra A.\n\n" ++
+    show a
+  show (Marked a) =
+    "co-rewrite quintuple (⩾A, ⩾A#, >A#, ⩾A#, >A#) induced by following algebra A.\n\n" ++
+    show a
+  show (Model a) =
+    "model based co-rewrite quintuple (=A, ⩾A#, >A#, ⩾A#, >A#) induced by following algebra A.\n\n" ++
+    show a
   show Trivial = "trivial (neutral) co-rewrite quintuple.\n\n"
   show (Precedence p) = "co-rewrite quintuple induced by the following precedence:\n" ++ P.showPrecedence p
 
@@ -83,7 +93,7 @@ from_algebra' e = Encoder {
   _decode = d
 }
   where 
-    d m s = Algebra (A._decode e m (sigext s))
+    d m s = Marked (A._decode e m (sigext s))
     bot _ _ = SMT.bottom
     sigext sig = sig ++ [ (f ++ "#", n) | (f, n) <- sig ]
     side _ sig = SMT.conj (A._well_defined e (sigext sig) : [ A._weakly_monotone e fn i | fn@(_, n) <- sigext sig, i <- [0..(n-1)] ])
@@ -109,7 +119,7 @@ model e = Encoder {
   _decode = d
 }
   where 
-    d m s = Algebra (A._decode e m (sigext s))
+    d m s = Model (A._decode e m (sigext s))
     bot _ _ = SMT.bottom
     sigext sig = sig ++ [ (f ++ "#", n) | (f, n) <- sig ]
     side _ sig = A._well_defined e (sigext sig)
