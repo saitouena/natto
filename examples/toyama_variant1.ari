@@ -1,0 +1,12 @@
+; can be handled by GTF, but not by F
+(format TRS :problem infeasibility)
+(fun f 3)
+(fun F 3)
+(fun a 0)
+(fun b 0)
+(fun h 1)
+(fun g 2)
+(rule (f a b x) (f (h x) (h x) x))
+(rule (h x) x)
+(rule (g x y) x)
+(infeasible? (= (F (h x) (h x) x) (F a b x)))
