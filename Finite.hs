@@ -34,7 +34,7 @@ show_algebra :: Algebra -> String
 show_algebra (k, interpretations) =
   "carrier: {" ++ intercalate "," [ show i | i <- [0 .. k-1] ] ++ "}\n" ++
   "interpretations:\n" ++
-  "  " ++ (show_interpretations interpretations)
+  (show_interpretations interpretations)
 
 -- [alpha]_A(t)
 interpret :: Algebra -> Assignment -> Term -> Int
