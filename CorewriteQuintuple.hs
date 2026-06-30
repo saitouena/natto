@@ -57,7 +57,7 @@ prec k = Encoder {
 
 from_algebra :: A.Encoder -> Encoder
 from_algebra e = Encoder {
-  _side_condition = A._side_condition e,
+  _side_condition = side,
   _geq' = A._geq e,
   _geq = A._geq e,
   _gt = A._gt e,
@@ -68,6 +68,7 @@ from_algebra e = Encoder {
 }
   where 
     d m s = Algebra (A._decode e m s)
+    side _ sig = SMT.conj (A._well_defined e sig : [ A._weakly_monotone e fn i | fn@(_, n) <- sig, i <- [0..(n-1)] ])
 
 -- incorporate marking
 from_algebra' :: A.Encoder -> Encoder
@@ -85,7 +86,7 @@ from_algebra' e = Encoder {
     d m s = Algebra (A._decode e m (sigext s))
     bot _ _ = SMT.bottom
     sigext sig = sig ++ [ (f ++ "#", n) | (f, n) <- sig ]
-    side p sig = A._side_condition e p (sigext sig)
+    side _ sig = SMT.conj (A._well_defined e (sigext sig) : [ A._weakly_monotone e fn i | fn@(_, n) <- sigext sig, i <- [0..(n-1)] ])
     geq (s@(F _ _), t@(F _ _)) = A._geq e (sharp s, sharp t)
     geq _ = error "geq (from_algebra'): not applicable to variables"
     gt (s@(F _ _), t@(F _ _)) = A._gt e (sharp s, sharp t) 

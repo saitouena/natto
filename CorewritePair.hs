@@ -26,13 +26,14 @@ data Encoder = Encoder {
 
 from_algebra_encoder :: A.Encoder -> Encoder
 from_algebra_encoder e = Encoder {
-  _side_condition = A._side_condition e,
+  _side_condition = side,
   _geq = A._geq e,
   _gt = A._nleq e,
   _decode = d
 }
   where 
     d m s = Algebra (A._decode e m s)
+    side _ sig = conj (A._well_defined e sig : [ A._weakly_monotone e fn i | fn@(_, n) <- sig, i <- [0..(n-1)] ])
 
 gwpo :: Int -> CRQ.Encoder -> [CRQ.Encoder] -> Encoder
 gwpo k rp1 rps =  Encoder {

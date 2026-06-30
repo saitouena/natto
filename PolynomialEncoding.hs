@@ -4,7 +4,6 @@ import Term
 import Rule
 import SMT
 import qualified Polynomial as P
-import INF
 
 -- Encoding functions.
 -- takes unique id in the first argument to avoid collision in encoding.
@@ -63,12 +62,12 @@ encodeGtA_negint k rule@(l, r) =
         [ SMT.geq (coefficient k x r) (coefficient k x l) 
         | x <- Rule.variables rule ])
 
-side_condition :: Int -> INF.INFProblem -> Signature -> Formula
-side_condition k _ sig =
+well_defined :: Int -> Signature -> Formula
+well_defined k sig =
   conj [ SMT.geq (varF0 k f) (Val 0) | (f, _) <- sig ]
 
-side_condition_negint :: Int -> INF.INFProblem -> Signature -> Formula
-side_condition_negint k _ sig =
+well_defined_negint :: Int -> Signature -> Formula
+well_defined_negint k sig =
   conj [ SMT.geq (Val 0) (varF0 k f) | (f, _) <- sig ]
 
 weakly_simple :: Int -> (String, Int) -> Int -> Formula
@@ -78,6 +77,9 @@ weakly_simple_negint :: Int -> (String, Int) -> Int -> Formula
 weakly_simple_negint k (f, n) i =
   conj [ eq (varF0 k f) (Val 0),
          conj [ neg (varFi k f j) | j <- [0..(n-1)], j /= i ] ]
+
+weakly_monotone :: Int -> (String, Int) -> Int -> Formula
+weakly_monotone _ _ _ = top
 
 -- Decoding functions
 
