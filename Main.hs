@@ -11,8 +11,7 @@ import qualified Algebra as A
 
 data Command = Command
   { order :: String,
-    file :: String, 
-    cert :: Bool }
+    file :: String }
 
 opt :: Parser Command
 opt = Command
@@ -25,10 +24,6 @@ opt = Command
   <*> argument str
     ( metavar "TARGET"
     <> help "target file in ARI format")
-  <*> switch
-    ( long "cert"
-    <> short 'c'
-    <> help "generate a certificate in CPF-3")
 
 main :: IO ()
 main = dispatch =<< execParser opts
@@ -86,10 +81,10 @@ corewritePair ('G' : rest) =
 corewritePair s = error ("corewritePair: " ++ s ++ " is not supported.") 
 
 dispatch :: Command -> IO ()
-dispatch (Command o f c) = inf (corewritePair o) f c
+dispatch (Command o f) = inf (corewritePair o) f
 
-inf :: CRP.Encoder -> String -> Bool -> IO ()
-inf method filename _c = do -- TODO: certification
+inf :: CRP.Encoder -> String -> IO ()
+inf method filename = do
   errorOrTRS <- readARI filename
   case errorOrTRS of
     Left e    -> error (show e)
