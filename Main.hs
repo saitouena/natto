@@ -1,5 +1,6 @@
 module Main where
 
+import Data.List.Split (splitOn)
 import Options.Applicative
 import Options.Applicative.Help.Pretty (Doc, pretty, vsep)
 
@@ -37,6 +38,7 @@ main = dispatch =<< execParser opts
 nattoHelpFooter :: Doc
 nattoHelpFooter = vsep
   [ pretty ("Order configuration grammar:" :: String)
+  , pretty ("  C ::= O | O,C         comma-separated list of co-rewrite pairs" :: String)
   , pretty ("  O ::= L+              (⩾A, >A) with linear polynomial interpretation A over naturals" :: String)
   , pretty ("      | L-              (⩾A, >A) with linear polynomial interpretation A over negative integers" :: String)
   , pretty ("      | F               (=A, >A) with interpretation on {0,1}" :: String)
@@ -50,7 +52,7 @@ nattoHelpFooter = vsep
   , pretty ("Examples:" :: String)
   , pretty ("  natto TARGET" :: String)
   , pretty ("  natto -o 'L+' TARGET" :: String)
-  , pretty ("  natto -o 'GTF' TARGET" :: String)
+  , pretty ("  natto -o 'L-,GTF' TARGET" :: String)
   ]
 
 corewritePair :: String -> CRP.Encoder
@@ -78,20 +80,35 @@ corewritePair ('G' : rest) =
     crqs i ('T' : r) = CRQ.trivial : crqs (i+1) r
     crqs i ('P' : r) = CRQ.prec i : crqs (i+1) r
     crqs _ r = error ("corewritePair: failed to parse remaining " ++ r)
-corewritePair s = error ("corewritePair: " ++ s ++ " is not supported.") 
+corewritePair s = error ("corewritePair: " ++ s ++ " is not supported.")
+
+corewritePairs :: String -> [CRP.Encoder]
+corewritePairs s = [ corewritePair s' | s' <- splitOn "," s ]
 
 dispatch :: Command -> IO ()
-dispatch (Command o f) = inf (corewritePair o) f
+dispatch (Command o f) = inf (corewritePairs o) f
 
-inf :: CRP.Encoder -> String -> IO ()
+inf :: [CRP.Encoder] -> String -> IO ()
 inf method filename = do
   errorOrTRS <- readARI filename
   case errorOrTRS of
-    Left e    -> error (show e)
-    Right p@(Oriented (ctrs, qs)) -> do
-      m <- CRP.solve (Oriented (ctrs, [q])) method
-      case m of 
-        Just rp -> do
+    Left e -> error (show e)
+    Right (SemiEquational _) -> do
+      putStrLn "MAYBE"
+      putStrLn "semi-equalitional CTRS is not supported."
+    Right (Join _) -> do
+      putStrLn "MAYBE"
+      putStrLn "join CTRS is not supported."
+    Right p@(Oriented (ctrs, qs)) -> loop method
+      where
+        q = tupling qs
+        loop [] = putStrLn "MAYBE" >> putStrLn "no suitable co-rewrite pair is found."
+        loop (e : es) = do
+          m <- CRP.solve (Oriented (ctrs, [q])) e
+          case m of 
+            Just rp -> proof rp
+            Nothing -> loop es
+        proof rp = do
           putStrLn "YES"
           putStrLn (show p)
           if length qs > 1
@@ -101,7 +118,3 @@ inf method filename = do
             else return ()
           putStrLn ("unsatisfiability by co-rewrite pair.")  
           putStrLn (show rp)
-        Nothing -> putStrLn "MAYBE" >> putStrLn "no suitable co-rewrite pair is found."
-      where
-        q = tupling qs
-    Right _ -> error "only oriented CTRS is supported."

@@ -5,7 +5,7 @@ cabal-version: >=1.10
 
 executable natto
   main-is:          Main.hs
-  build-depends:    base, parsec, process, directory, containers, xml, optparse-applicative
+  build-depends:    base, parsec, process, directory, containers, xml, optparse-applicative, split
   other-modules: 
     ARIParser
     INF
