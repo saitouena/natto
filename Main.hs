@@ -31,7 +31,7 @@ main = dispatch =<< execParser opts
   where
     opts = info (opt <**> helper)
       ( fullDesc
-     <> header "Natto -- An Infeasibility Prover"
+     <> header "Natto --- an infeasibility prover, version 0.2"
      <> footerDoc (Just nattoHelpFooter)
       )
 
