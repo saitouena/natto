@@ -1,6 +1,6 @@
 TOOL=natto
 # upcoming version
-VERSION=0.2
+VERSION=0.3
 
 all:
 	cabal build
