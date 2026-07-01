@@ -1,7 +1,5 @@
 # natto
 
-NOTE: paper/material/natto is a snapshot of the CPP submission.
-
 ## Installation
 
 1. Prerequisites:
