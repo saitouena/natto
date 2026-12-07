@@ -14,6 +14,12 @@ data CorewriteQuintuple =
   Trivial |
   Precedence P.Precedence
 
+data Class = AlgebraC A.Class
+            | MarkedC A.Class
+            | ModelC A.Class
+            | TrivialC
+            | PrecedenceC
+
 instance Show CorewriteQuintuple where
   show (Algebra a) =
     "co-rewrite quintuple (⩾A, ⩾A, >A, ⩾A, >A) induced by following algebra A.\n\n" ++

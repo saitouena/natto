@@ -37,19 +37,23 @@ main = dispatch =<< execParser opts
 
 nattoHelpFooter :: Doc
 nattoHelpFooter = vsep
-  [ pretty ("Order configuration grammar:" :: String)
-  , pretty ("  C ::= O | O, C            commma-separated co-rewrite pairs (tried in this order)" :: String)
-  , pretty ("  O ::= Lin+                (⩾A, >A) with a linear interpretation over naturals" :: String)
-  , pretty ("      | Lin-                (⩾A, >A) with a linear interpretation over negative integers" :: String)
-  , pretty ("      | Bin                 (=A, >A) with an interpretation on {0,1}" :: String)
-  , pretty ("      | FinLin(p)           (=A, >A) with a finite linear interpretation modulo a prime p" :: String)
-  , pretty ("      | GWPO(Q, ..., Q)     GWPO with one or more co-rewrite quintuples" :: String)
-  , pretty ("  Q ::= Lin+ | Lin- | Bin   quintuple from the selected interpretation" :: String)
-  , pretty ("      | Triv                trivial quintuple" :: String)
-  , pretty ("      | Prec                precedence-based quintuple" :: String)
-  , pretty ("Examples:" :: String)
-  , pretty ("  natto -o 'Lin+' target.ari" :: String)
-  , pretty ("  natto -o 'Lin-,FinLin(5),GWPO(Triv,Bin)' target.ari" :: String)
+  [ pretty "Order configuration grammar:"
+  , pretty "A configuration is a commma-separated list of co-rewrite pairs C (tried in this order)."
+  , pretty "  C ::= A                   (⩾A, >A) induced from algebra A"
+  , pretty "      | Model(A)            (=A ∩ ⩾A#, >A#) induced from algebra A"
+  , pretty "      | GWPO(Q, ..., Q)     GWPO with one or more co-rewrite quintuples Q (first one is subject to simplicity)"
+  , pretty "  A ::= Lin+                linear interpretation over naturals"
+  , pretty "      | Lin-                linear interpretation over negative integers"
+  , pretty "      | Bin                 interpretation on {0,1}"
+  , pretty "      | FinLin(p)           finite linear interpretation modulo a prime p"
+  , pretty "  Q ::= A                   co-rewrite quintuple (⩾A, ⩾A, >A, ⩾A, >A) induced from algebra A"
+  , pretty "      | Model(A)            co-rewrite quintuple (=A, ⩾A#, >A#, ⩾A#, >A#) induced from algebra A"
+  , pretty "      | Marked(A)           co-rewrite quintuple (⩾A, ⩾A#, >A#, ⩾A#, >A#) induced from algebra A"
+  , pretty "      | Triv                trivial co-rewrite quintuple"
+  , pretty "      | Prec                precedence-based co-rewrite quintuple"
+  , pretty "Examples:"
+  , pretty "  natto -o 'Lin+' target.ari"
+  , pretty "  natto -o 'Lin-,FinLin(5),GWPO(Triv,Bin)' target.ari"
   ]
 
 corewritePair :: String -> CRP.Encoder

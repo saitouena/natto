@@ -16,7 +16,7 @@ data Algebra = PolyNat P.Algebra
              | FiniteLinear FL.Algebra
 data Class = PNat
            | PNeg
-           | Fin
+           | Fin -- domain = {0, 1}
            | FinLin Int -- modulo p
 
 instance Show Algebra where

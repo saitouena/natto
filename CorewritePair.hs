@@ -13,6 +13,8 @@ import qualified CorewriteQuintuple as CRQ
 
 data CorewritePair = Algebra A.Algebra | Model A.Algebra | GWPO GWPO.Parameter
 
+data Class = AlgebraC A.Class | ModelC A.Class | GWPOC CRQ.Class [CRQ.Class]
+
 instance Show CorewritePair where
   show (Algebra a) = "co-rewrite pair (⩾A, >A) based on following algebra A.\n\n" ++ show a
   show (Model a) = "co-rewrite pair (=A ∩ ⩾A#, >A#) based on following algebra A.\n\n" ++ show a

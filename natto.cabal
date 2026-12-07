@@ -27,5 +27,6 @@ executable natto
     EncodingFinite
     FiniteLinear
     FiniteLinearEncoding
+    OrderConfigParser
   default-language: GHC2021
   ghc-options:      -Wall
