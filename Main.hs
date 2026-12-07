@@ -1,14 +1,13 @@
 module Main where
 
-import Data.List.Split (splitOn)
+import qualified Data.List.NonEmpty as NonEmpty
 import Options.Applicative
 import Options.Applicative.Help.Pretty (Doc, pretty, vsep)
 
 import ARIParser
 import INF
 import qualified CorewritePair as CRP
-import qualified CorewriteQuintuple as CRQ
-import qualified Algebra as A
+import OrderConfigParser
 
 data Command = Command
   { order :: String,
@@ -20,7 +19,7 @@ opt = Command
     ( long "order"
     <> short 'o'
     <> metavar "ORDER"
-    <> value "L-,L+,F,GTL+,GL-L-,GTF"
+    <> value "Lin-,Lin+,Bin,GWPO(Triv,Marked(Lin+)),GWPO(Lin-,Marked(Lin-)),GWPO(Triv,Model(Bin))"
     <> help "co-rewrite pair configuration")
   <*> argument str
     ( metavar "TARGET"
@@ -53,37 +52,14 @@ nattoHelpFooter = vsep
   , pretty "      | Prec                precedence-based co-rewrite quintuple"
   , pretty "Examples:"
   , pretty "  natto -o 'Lin+' target.ari"
-  , pretty "  natto -o 'Lin-,FinLin(5),GWPO(Triv,Bin)' target.ari"
+  , pretty "  natto -o 'Lin-,GWPO(Lin-,Marked(Lin-)),GWPO(Triv,Model(Bin))' target.ari"
   ]
 
-corewritePair :: String -> CRP.Encoder
-corewritePair "L+" = CRP.from_algebra_encoder (A.encoder 1 A.PNat)
-corewritePair "L-" = CRP.from_algebra_encoder (A.encoder 1 A.PNeg)
-corewritePair "F" = CRP.from_algebra_encoder (A.encoder 1 A.Fin)
-corewritePair ('G' : rest) =
-  case crqs 1 rest of
-    crq1 : crqs2 -> CRP.gwpo 0 crq1 crqs2
-    _ -> error "corewritePair: G(WPO) takes more than 1 corewrite quintuples."
-  where
-    fromA i A.Fin
-      | i > 1 = CRQ.model (A.encoder i A.Fin)
-      | i == 1 =  CRQ.from_algebra (A.encoder i A.Fin)
-      | otherwise = error "fromA: this case should not happen (bug)" 
-    fromA i c
-      | i > 1 = CRQ.from_algebra' (A.encoder i c)
-      | i == 1 =  CRQ.from_algebra (A.encoder i c)
-      | otherwise = error "fromA: this case should not happen (bug)" 
-    crqs _ [] = []
-    crqs i ('L' : '+' : r) = fromA i A.PNat : crqs (i+1) r
-    crqs i ('L' : '-' : r) = fromA i A.PNeg : crqs (i+1) r
-    crqs i ('F' : r) = fromA i A.Fin : crqs (i+1) r
-    crqs i ('T' : r) = CRQ.trivial : crqs (i+1) r
-    crqs i ('P' : r) = CRQ.prec i : crqs (i+1) r
-    crqs _ r = error ("corewritePair: failed to parse remaining " ++ r)
-corewritePair s = error ("corewritePair: " ++ s ++ " is not supported.")
-
 corewritePairs :: String -> [CRP.Encoder]
-corewritePairs s = [ corewritePair s' | s' <- splitOn "," s ]
+corewritePairs s =
+  case parseConfig s of
+    Left e -> error ("failed to parse configuration: " ++ show e)
+    Right cs -> map (CRP.encoder) (NonEmpty.toList cs)
 
 dispatch :: Command -> IO ()
 dispatch (Command o f) = inf (corewritePairs o) f

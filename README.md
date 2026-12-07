@@ -10,6 +10,6 @@
 
 2. Compilation: `make` produces the executable `natto`.
 
-3. For testing, run `./natto -o 'L-' examples/ack.ari`
+3. For testing, run `./natto -o 'Lin-' examples/ack.ari`
 
 4. Install by `cabal install`
