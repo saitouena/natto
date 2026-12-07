@@ -44,6 +44,13 @@ data Encoder = Encoder {
   _decode :: SMT.Model -> Signature -> CorewriteQuintuple
 }
 
+encoder :: Int -> Class -> Encoder
+encoder k (AlgebraC c) = from_algebra (A.encoder k c)
+encoder k (MarkedC c) = from_algebra' (A.encoder k c)
+encoder k (ModelC c) = model (A.encoder k c)
+encoder _ TrivialC = trivial
+encoder k PrecedenceC = prec k
+
 trivial :: Encoder
 trivial = Encoder {
   _side_condition = const (const SMT.top),

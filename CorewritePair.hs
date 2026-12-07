@@ -27,6 +27,11 @@ data Encoder = Encoder {
   _decode :: SMT.Model -> Signature -> CorewritePair
 }
 
+encoder :: Class -> Encoder
+encoder (AlgebraC c) = from_algebra_encoder (A.encoder 0 c)
+encoder (ModelC c) = via_model (A.encoder 0 c)
+encoder (GWPOC c cs) = gwpo 0 (CRQ.encoder 1 c) [ CRQ.encoder k c' | (k, c') <- zip [2..] cs ]
+
 from_algebra_encoder :: A.Encoder -> Encoder
 from_algebra_encoder e = Encoder {
   _side_condition = side,
