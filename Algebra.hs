@@ -7,25 +7,35 @@ import qualified Polynomial as P
 import qualified PolynomialEncoding as PE
 import qualified Finite as F
 import qualified EncodingFinite as FE
+import qualified FiniteLinear as FL
+import qualified FiniteLinearEncoding as FLE
 
 data Algebra = PolyNat P.Algebra
              | PolyNeg P.Algebra
              | Finite F.Algebra
-data Class = PNat | PNeg | Fin
+             | FiniteLinear FL.Algebra
+data Class = PNat
+           | PNeg
+           | Fin
+           | FinLin Int -- modulo p
 
 instance Show Algebra where
   show (PolyNat a) = 
-    "linear polynomial interpretations on natural numbers:\n" ++
+    "linear polynomial interpretation on natural numbers:\n" ++
     "\n" ++
     P.showAlgebra a
   show (PolyNeg a) = 
-    "linear polynomial interpretations on integers below 0:\n" ++
+    "linear polynomial interpretation on integers below 0:\n" ++
     "\n" ++
     P.showAlgebra a
   show (Finite a) = 
     "finite algebra:\n" ++
     "\n" ++
     F.show_algebra a
+  show (FiniteLinear a) = 
+    "finite linear interpretation modulo " ++ show (FL.modulus a) ++ ":\n" ++
+    "\n" ++
+    FL.showAlgebra a
 
 data Encoder =  Encoder {
   _well_defined:: Signature -> Formula,
@@ -76,4 +86,15 @@ encoder k Fin = Encoder {
   _weakly_simple = FE.weakly_simple k,
   _weakly_monotone = FE.weakly_monotone k,
   _decode = \m -> \s ->  Finite (FE.decode_algebra k m s)
+}
+encoder k (FinLin p) = Encoder {
+  _well_defined = FLE.well_defined k p,
+  _eq = FLE.encodeEqA k p,
+  _geq = FLE.encodeGeqA k p,
+  _gt = FLE.encodeGtA k p,
+  _nlt = FLE.encodeGeqA k p,
+  _nleq = FLE.encodeGtA k p,
+  _weakly_simple = FLE.weakly_simple k,
+  _weakly_monotone = FLE.weakly_monotone k,
+  _decode = \m -> \s -> FiniteLinear (FLE.decode k p m s)
 }

@@ -25,5 +25,7 @@ executable natto
     CorewriteQuintuple
     Finite
     EncodingFinite
+    FiniteLinear
+    FiniteLinearEncoding
   default-language: GHC2021
   ghc-options:      -Wall

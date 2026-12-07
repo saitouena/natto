@@ -13,6 +13,7 @@ data Exp =
   | Plus [Exp]
   | Times [Exp]
   | Ite Formula Exp Exp
+  | Mod Exp Int
   deriving Eq
 
 data Formula =
@@ -82,7 +83,7 @@ instance Show Exp where
   show (Times [e])   = show e
   show (Times es)    = showApplication "*" es
   show (Ite f e1 e2) = "(ite " ++ show f ++ " " ++ show e1 ++ " " ++ show e2 ++ ")"
-
+  show (Mod e n)     = showApplication "mod" [e, Val n]
 instance Show Formula where
   show (And [])       = "true"
   show (Or [])        = "false"
@@ -263,6 +264,11 @@ ite f e1 e2 = Ite f e1 e2
 times01 :: Formula -> Exp -> Exp
 times01 f e = ite f e (Val 0)
 
+mod :: Exp -> Int -> Exp
+mod e n
+  | n <= 0    = error "mod: non-positive modulus"
+  | otherwise = Mod e n
+
 -- Queries
 
 sizeExp :: Exp -> Int
@@ -271,6 +277,7 @@ sizeExp (Var _)       = 1
 sizeExp (Plus es)     = 1 + sum [ sizeExp e | e <- es ]
 sizeExp (Times es)    = 1 + sum [ sizeExp e | e <- es ]
 sizeExp (Ite f e1 e2) = 1 + sizeFormula f + sizeExp e1 + sizeExp e2
+sizeExp (Mod e _)     = 1 + sizeExp e
 
 sizeFormula :: Formula -> Int
 sizeFormula (FVar _)      = 1
@@ -299,6 +306,7 @@ evalExp a (Times es) = product [ evalExp a e | e <- es ]
 evalExp a (Ite f e1 e2)
   | evalFormula a f = evalExp a e1
   | otherwise       = evalExp a e2
+evalExp a (Mod e n) = Prelude.mod (evalExp a e) n
 
 evalFormula :: Model -> Formula -> Bool
 evalFormula a (FVar x)      = lookup x a /= Just 0
@@ -320,6 +328,7 @@ variablesInExp (Plus es)     = variablesInExps es
 variablesInExp (Times es)    = variablesInExps es
 variablesInExp (Ite f e1 e2) =
   nub (variablesInFormula f ++ variablesInExp e1 ++ variablesInExp e2)
+variablesInExp (Mod e _)     = variablesInExp e
 
 variablesInExps :: [Exp] -> [Either String String]
 variablesInExps es = nub [ x | e <- es, x <- variablesInExp e ]
