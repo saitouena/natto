@@ -38,27 +38,23 @@ main = dispatch =<< execParser opts
 nattoHelpFooter :: Doc
 nattoHelpFooter = vsep
   [ pretty ("Order configuration grammar:" :: String)
-  , pretty ("  C ::= O | O,C         comma-separated list of co-rewrite pairs" :: String)
-  , pretty ("  O ::= L+              (⩾A, >A) with linear polynomial interpretation A over naturals" :: String)
-  , pretty ("      | L-              (⩾A, >A) with linear polynomial interpretation A over negative integers" :: String)
-  , pretty ("      | F               (=A, >A) with interpretation on {0,1}" :: String)
-  , pretty ("      | F'              (=A ∩ ⩾A#, >A#) with interpretation A on {0,1}" :: String)
-  , pretty ("      | GQ+             GWPO" :: String)
-  , pretty ("  Q ::= L+              (⩾A, ⩾A#, >A#, ⩾A#, >A#) with linear polynomial interpretation over naturals" :: String)
-  , pretty ("      | L-              (⩾A, ⩾A#, >A#, ⩾A#, >A#) with linear polynomial interpretation over negative integers" :: String)
-  , pretty ("      | F               (=A, ⩾A#, >A#, ⩾A#, >A#) with interpretation A on {0,1}" :: String)
-  , pretty ("      | T               trivial" :: String)
-  , pretty ("      | P               precedence" :: String)
+  , pretty ("  C ::= O | O, C            commma-separated co-rewrite pairs (tried in this order)" :: String)
+  , pretty ("  O ::= Lin+                (⩾A, >A) with a linear interpretation over naturals" :: String)
+  , pretty ("      | Lin-                (⩾A, >A) with a linear interpretation over negative integers" :: String)
+  , pretty ("      | Bin                 (=A, >A) with an interpretation on {0,1}" :: String)
+  , pretty ("      | FinLin(p)           (=A, >A) with a finite linear interpretation modulo a prime p" :: String)
+  , pretty ("      | GWPO(Q, ..., Q)     GWPO with one or more co-rewrite quintuples" :: String)
+  , pretty ("  Q ::= Lin+ | Lin- | Bin   quintuple from the selected interpretation" :: String)
+  , pretty ("      | Triv                trivial quintuple" :: String)
+  , pretty ("      | Prec                precedence-based quintuple" :: String)
   , pretty ("Examples:" :: String)
-  , pretty ("  natto TARGET" :: String)
-  , pretty ("  natto -o 'L+' TARGET" :: String)
-  , pretty ("  natto -o 'L-,GTF' TARGET" :: String)
+  , pretty ("  natto -o 'Lin+' target.ari" :: String)
+  , pretty ("  natto -o 'Lin-,FinLin(5),GWPO(Triv,Bin)' target.ari" :: String)
   ]
 
 corewritePair :: String -> CRP.Encoder
 corewritePair "L+" = CRP.from_algebra_encoder (A.encoder 1 A.PNat)
 corewritePair "L-" = CRP.from_algebra_encoder (A.encoder 1 A.PNeg)
-corewritePair "F'" = CRP.via_model (A.encoder 1 A.Fin)
 corewritePair "F" = CRP.from_algebra_encoder (A.encoder 1 A.Fin)
 corewritePair ('G' : rest) =
   case crqs 1 rest of
